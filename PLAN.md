@@ -1,0 +1,87 @@
+# ChitChat build plan
+
+*Speak the order. Get the chit.* Source of truth: `BUILD_BRIEF.md`. Deadline: Mon 30 Nov 2026, 11:59 pm IST. Aim to submit Monday evening.
+
+## Folder structure
+
+```
+chitchat/
+├── Dockerfile                 # python:3.11-slim, uvicorn on :8000
+├── docker-compose.yml         # service `app`, port 8000, env_file .env (required: false)
+├── .env.example               # SARVAM_API_KEY=   (empty)
+├── .gitignore                 # .env, *.db, __pycache__, data/chitchat.db
+├── .dockerignore
+├── requirements.txt           # fastapi, uvicorn[standard], rapidfuzz, httpx, python-multipart
+├── README.md                  # section 4.8, written in slice 4
+├── PLAN.md
+├── app/
+│   ├── main.py                # FastAPI app, page routes, static mount, startup (DB init + seed)
+│   ├── config.py              # reads SARVAM_API_KEY; key_set() helper
+│   ├── db.py                  # sqlite3: schema, insert/list/update orders + items
+│   ├── menu.py                # loads data/menu.json, lookup by id, fuzzy match (rapidfuzz), totals
+│   ├── parser_rules.py        # rule-based fallback parser (number words EN/HI/KN, "nahi/no/illa" corrections)
+│   ├── validate.py            # section 4.4 checks: id exists, fuzzy threshold, qty 1–20, flags
+│   ├── board.py               # WebSocket connection manager + broadcast
+│   ├── samples.py             # loads data/samples/*, replay
+│   ├── routes_api.py          # /api/* endpoints from 4.5
+│   └── voice/                 # slice 3
+│       ├── stt.py             # Sarvam speech-to-text
+│       ├── llm.py             # LLMParser interface + SarvamChatParser (swappable)
+│       └── tts.py             # Sarvam Bulbul TTS
+├── static/
+│   ├── index.html             # landing: two lines, links, "key not set" banner
+│   ├── waiter.html            # phone: table picker, hold-to-talk, transcript, ticket, readback, confirm, sample dropdown
+│   ├── kitchen.html           # board: live cards, newest first, time since, Done
+│   ├── style.css              # banana-leaf green / filter-coffee brown / receipt off-white, torn-edge cards
+│   ├── common.js              # fetch helpers, key status, logo
+│   ├── waiter.js
+│   └── kitchen.js
+├── data/
+│   ├── menu.json              # ~40 udupi items, sounds_like in EN/KN/HI, modifiers, sample prices
+│   └── samples/
+│       └── s01_.../           # transcript.txt, ticket.json, meta.json (label: "scripted"); audio when real clips exist
+└── tests/
+    └── test_parser.py         # fallback parser + validation on the 5 sample transcripts (pytest, run locally)
+```
+
+## Build order (vertical slices, each runs end to end before the next)
+
+### Slice 1: skeleton that starts with no key
+- Dockerfile, docker-compose.yml, requirements.txt, .env.example, .gitignore.
+- FastAPI serves `/`, `/waiter`, `/kitchen` as static HTML; `GET /api/status` → `{key_set: false}`.
+- Landing page shows the "key not set" banner. Logo + palette in style.css.
+- **Check:** delete any `.env`, run `docker compose up --build`, curl all three pages and `/api/status`.
+- **DoD covered:** "docker compose up --build works with no .env" (first pass), "landing page shows key-not-set banner".
+
+### Slice 2: the full flow with no key (sample mode)
+- `data/menu.json` (~40 items). SQLite tables `orders`, `order_items` exactly as 4.3.
+- Rule-based parser + section 4.4 code checks; prices/totals in code.
+- `POST /api/parse` (fallback path), `POST /api/orders`, `PATCH /api/orders/{id}`, `GET /api/orders?status=open`, `WS /ws/board`, `GET /api/samples`, `POST /api/samples/{id}/replay`, `POST /api/transcribe` → 400 `key_not_set`, `POST /api/readback` → `{fallback: "browser_tts", text}`.
+- 5 scripted samples labelled "scripted", including one with "nahi, do" and one Kannada order with modifiers. Seed 2–3 open tickets on first start.
+- Waiter page: table picker, sample dropdown, transcript, editable ticket, Read back (browser TTS), Confirm & send. Kitchen board: live cards, time since, Done.
+- pytest on the 5 sample transcripts vs their `ticket.json`.
+- **Check:** no-.env compose run; replay each sample → ticket → readback → board → Done, with two browser tabs.
+- **DoD covered:** "sample replay goes through the full flow", "self-correction produces the right quantity" (rule-based path), 300+ lines of our own code.
+
+### Slice 3: live voice (needs a key)
+- First: check docs.sarvam.ai for current STT endpoint/model, whether "Sarvam Dictate" with vocabulary exists, the chat completion model name, and the newest Bulbul model. Report findings before writing Sarvam code.
+- Hold-to-talk with MediaRecorder → `POST /api/transcribe` → Sarvam STT.
+- `POST /api/parse` with key → LLM call returning the fixed JSON schema → same 4.4 checks in code. LLM behind a small `LLMParser` interface; on any LLM error, fall back to the rule parser.
+- `POST /api/readback` with key → Sarvam TTS audio; browser speechSynthesis otherwise.
+- **Check:** no-.env compose run still works; with your key, a Hinglish and a Kannada order work live.
+- **DoD covered:** "live flow works for Hindi + English and for Kannada", "self-correction" (LLM path).
+
+### Slice 4: fix, polish, README
+- Tap a red unmatched line → menu picker (search + category) → becomes a matched line. Waiter edits (qty, remove, modifiers) win over model output.
+- Readback/confirm polish, empty and error states on the demo screens.
+- README exactly per 4.8.
+- Fresh-clone test: `git clone` into a temp dir → `docker compose up --build` → follow README word for word.
+- **DoD covered:** "unmatched items can be fixed with a tap", "README quickstart works exactly as written", fresh-clone check.
+
+### Not in code (yours, Monday)
+Demo video ≤ 3 min, deck PDF (4 sections as text), real sample clips from the field visit, making the repo public. Live link only if everything else is done.
+
+## Rules I'll follow
+- `.env` never committed; app starts and shows every screen with no key, tested after every slice.
+- Prices, totals, menu validation in code only. No frontend build step.
+- After each slice: run, check, commit, 3-line status.

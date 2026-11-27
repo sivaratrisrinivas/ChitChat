@@ -1,0 +1,112 @@
+/* ChitChat — banana leaf, filter coffee, receipt paper */
+:root {
+  --leaf: #2f6b2f;
+  --leaf-dark: #1f4a1f;
+  --leaf-soft: #e3eedb;
+  --coffee: #5a3a22;
+  --coffee-soft: #8a6a50;
+  --paper: #fbf8f1;
+  --paper-edge: #efe9dc;
+  --ink: #2a1d14;
+  --chili: #b3261e;
+  --chili-soft: #fbe4e1;
+  --turmeric: #e0a526;
+  --radius: 10px;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper-edge);
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+a { color: var(--leaf); }
+button { font: inherit; cursor: pointer; }
+
+/* ---------- header ---------- */
+.topbar {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .7rem 1rem;
+  background: var(--leaf);
+  color: var(--paper);
+}
+.topbar a { color: inherit; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: .5rem; font-weight: 800; font-size: 1.15rem; letter-spacing: .01em; }
+.brand svg { width: 30px; height: 30px; }
+.topbar .spacer { flex: 1; }
+.topbar nav a { margin-left: .9rem; opacity: .9; font-size: .95rem; }
+.topbar nav a[aria-current="page"] { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+
+.mode-pill {
+  font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  padding: .15rem .5rem; border-radius: 99px;
+  background: rgba(255,255,255,.18);
+}
+
+/* ---------- key banner ---------- */
+.key-banner {
+  display: none;
+  background: #fff4d6; color: var(--coffee);
+  border-bottom: 2px dashed var(--turmeric);
+  padding: .6rem 1rem; font-size: .92rem;
+}
+.key-banner.show { display: block; }
+.key-banner code { background: rgba(0,0,0,.06); padding: 0 .3rem; border-radius: 4px; }
+
+/* ---------- layout ---------- */
+main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+.narrow { max-width: 520px; }
+
+/* ---------- receipt paper with torn bottom ---------- */
+.chit {
+  position: relative;
+  background: var(--paper);
+  padding: 1rem 1rem 1.4rem;
+  border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 6px 14px -8px rgba(60,40,20,.35);
+  margin-bottom: 1.4rem;
+  /* torn, perforated bottom edge */
+  --tooth: 10px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+          mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+}
+.chit h2, .chit h3 { margin: 0 0 .4rem; }
+.chit .perf { border-top: 2px dashed var(--paper-edge); margin: .7rem -1rem; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  border: 0; border-radius: var(--radius);
+  padding: .75rem 1.1rem; font-weight: 700;
+  background: var(--leaf); color: var(--paper);
+  text-decoration: none;
+}
+.btn:hover { background: var(--leaf-dark); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.secondary { background: var(--paper); color: var(--coffee); border: 2px solid var(--coffee-soft); }
+.btn.secondary:hover { background: #f3ede1; }
+.btn.block { width: 100%; }
+.btn.small { padding: .4rem .7rem; font-size: .9rem; }
+
+/* ---------- landing ---------- */
+.hero { text-align: center; padding: 2rem 1rem 1rem; }
+.hero svg { width: 92px; height: 92px; }
+.hero h1 { font-size: 2.4rem; margin: .4rem 0 0; color: var(--leaf-dark); }
+.hero .tagline { font-family: var(--mono); color: var(--coffee); font-size: 1.1rem; margin: .2rem 0 1rem; }
+.hero p.lede { max-width: 560px; margin: 0 auto 1.5rem; color: var(--coffee); }
+.screens { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); max-width: 720px; margin: 0 auto; }
+.screens .chit { text-align: left; }
+.screens .chit p { margin: .2rem 0 .9rem; color: var(--coffee-soft); font-size: .95rem; }
+
+.muted { color: var(--coffee-soft); }
+.mono { font-family: var(--mono); }
+.empty { text-align: center; padding: 2rem 1rem; color: var(--coffee-soft); }

@@ -1,0 +1,45 @@
+// Shared helpers for every ChitChat page.
+const ChitChat = (() => {
+  const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z" fill="#fbf8f1" stroke="#5a3a22" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M16 44l-4 14 14-10" fill="#fbf8f1" stroke="#5a3a22" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M16 18h32M16 26h24M16 34h14" stroke="#2f6b2f" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      headers: opts.body && !(opts.body instanceof FormData) ? { "Content-Type": "application/json" } : {},
+      ...opts,
+      body: opts.body && !(opts.body instanceof FormData) && typeof opts.body !== "string"
+        ? JSON.stringify(opts.body) : opts.body,
+    });
+    const isJson = (res.headers.get("content-type") || "").includes("application/json");
+    const data = isJson ? await res.json() : await res.blob();
+    if (!res.ok) { const err = new Error((data && data.error) || res.statusText); err.data = data; err.status = res.status; throw err; }
+    return data;
+  }
+
+  let statusCache = null;
+  async function status() {
+    if (!statusCache) {
+      try { statusCache = await api("/api/status"); }
+      catch { statusCache = { key_set: false, mode: "sample" }; }
+    }
+    return statusCache;
+  }
+
+  async function initChrome() {
+    document.querySelectorAll("[data-logo]").forEach(el => (el.innerHTML = LOGO));
+    const s = await status();
+    const banner = document.getElementById("key-banner");
+    if (banner && !s.key_set) banner.classList.add("show");
+    document.querySelectorAll("[data-mode]").forEach(el => (el.textContent = s.key_set ? "live voice" : "sample mode"));
+    return s;
+  }
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  return { api, status, initChrome, esc, LOGO };
+})();

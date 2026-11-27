@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b2f">
+<title>ChitChat · Speak the order. Get the chit.</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z' fill='%23fbf8f1' stroke='%235a3a22' stroke-width='3'/><path d='M16 18h32M16 26h24' stroke='%232f6b2f' stroke-width='4'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span data-logo></span>ChitChat</a>
+  <span class="mode-pill" data-mode>…</span>
+  <span class="spacer"></span>
+  <nav>
+    <a href="/waiter">Waiter</a>
+    <a href="/kitchen">Kitchen</a>
+  </nav>
+</header>
+<div id="key-banner" class="key-banner" role="status">
+  <strong>Key not set.</strong> Live voice needs <code>SARVAM_API_KEY</code> in <code>.env</code>.
+  Sample mode works without it: replay a sample order on the Waiter screen.
+</div>
+<main>
+  <section class="hero">
+    <span data-logo></span>
+    <h1>ChitChat</h1>
+    <p class="tagline">Speak the order. Get the chit.</p>
+    <p class="lede">A waiter speaks a table's order in any mix of Kannada, Hindi and English.
+      The kitchen sees a clean, itemised ticket on a live board, with no handwritten slip and no English-only POS menu.</p>
+  </section>
+  <section class="screens">
+    <div class="chit">
+      <h2>Waiter</h2>
+      <p>On the phone. Pick a table, hold to talk, check the ticket, hear it read back, send.</p>
+      <a class="btn block" href="/waiter">Open waiter screen</a>
+    </div>
+    <div class="chit">
+      <h2>Kitchen board</h2>
+      <p>On a laptop or tablet. Tickets arrive live, newest first. Tap Done when the order is ready.</p>
+      <a class="btn block" href="/kitchen">Open kitchen board</a>
+    </div>
+  </section>
+</main>
+<script src="/static/common.js"></script>
+<script>ChitChat.initChrome();</script>
+</body>
+</html>

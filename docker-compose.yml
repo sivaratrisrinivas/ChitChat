@@ -1,0 +1,18 @@
+name: chitchat
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      CHITCHAT_DB: /srv/var/chitchat.db
+    volumes:
+      - chitchat-data:/srv/var
+    restart: unless-stopped
+
+volumes:
+  chitchat-data:

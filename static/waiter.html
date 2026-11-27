@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b2f">
+<title>ChitChat · Waiter</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z' fill='%23fbf8f1' stroke='%235a3a22' stroke-width='3'/><path d='M16 18h32M16 26h24' stroke='%232f6b2f' stroke-width='4'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span data-logo></span>ChitChat</a>
+  <span class="mode-pill" data-mode>…</span>
+  <span class="spacer"></span>
+  <nav>
+    <a href="/waiter" aria-current="page">Waiter</a>
+    <a href="/kitchen">Kitchen</a>
+  </nav>
+</header>
+<div id="key-banner" class="key-banner" role="status">
+  <strong>Key not set.</strong> Live voice needs <code>SARVAM_API_KEY</code> in <code>.env</code>.
+  Sample mode works without it: replay a sample order on the Waiter screen.
+</div>
+<main class="narrow">
+  <div class="chit">
+    <h2>New order</h2>
+    <p class="muted">Waiter screen. Voice capture and the sample replay arrive in the next build step.</p>
+  </div>
+</main>
+<script src="/static/common.js"></script>
+<script>ChitChat.initChrome();</script>
+</body>
+</html>
