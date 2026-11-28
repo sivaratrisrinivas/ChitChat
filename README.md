@@ -10,7 +10,7 @@ A waiter at a neighbourhood restaurant speaks a table's order in whatever mix of
 
 Built for *India Runs on Voice* (Scaler x Wispr Flow), theme: Livelihoods and small business.
 
-<!-- Demo video: add the YouTube link here once it is uploaded. -->
+**Demo video (2 min):** <https://youtu.be/iHZZYMTATZc>
 
 <p align="center">
   <img src="docs/waiter-ticket.png" width="260" alt="Waiter screen: the spoken order as an editable ticket, with the 'nahi, do' correction noted">
