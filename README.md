@@ -2,7 +2,7 @@
 
 **Speak the order. Get the chit.**
 
-A waiter at a South Indian darshini speaks a table's order in whatever mix of Kannada, Hindi and English comes naturally. The kitchen gets a clean, itemised ticket on a live board. This replaces the handwritten order slip and the English-only POS menu.
+A waiter at a neighbourhood restaurant speaks a table's order in whatever mix of Kannada, Hindi and English comes naturally. The kitchen gets a clean, itemised ticket on a live board. This replaces the handwritten order slip and the English-only POS menu.
 
 > "Table 4, do masala dosa, ek filter coffee, nahi, do filter coffee, ek vada no chutney."
 >
