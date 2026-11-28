@@ -33,7 +33,7 @@ const ChitChat = (() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.querySelectorAll("[data-logo]").forEach(el => {
       el.innerHTML = still ? LOGO
-        : `<video class="logo-video" src="/static/brand/chitchat-loop.mp4?v=r3" autoplay muted loop playsinline
+        : `<video class="logo-video" src="/static/brand/chitchat-loop.mp4?v=r5" autoplay muted loop playsinline
              aria-hidden="true" disablepictureinpicture></video>`;
       const v = el.querySelector("video");
       if (v) v.addEventListener("error", () => (el.innerHTML = LOGO), { once: true });

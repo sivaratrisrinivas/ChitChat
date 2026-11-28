@@ -94,7 +94,8 @@
   }
 
   document.addEventListener("click", async e => {
-    const d = e.target.closest("[data-done]");
+    // The whole card is the Done target; the button stays for anyone looking for it.
+    const d = e.target.closest("[data-done]") || (e.target.closest("#board .card") && e.target.closest("#board .card").querySelector("[data-done]"));
     const u = e.target.closest("[data-undo]");
     const id = d ? d.dataset.done : u ? u.dataset.undo : null;
     if (!id) return;
@@ -108,8 +109,12 @@
     catch { (d || u).disabled = false; if (cardEl) cardEl.classList.remove("leaving"); }
   });
 
-  // A soft two-note chime for new tickets (no audio files needed).
+  // A soft two-note chime for new tickets (no audio files needed). Browsers keep audio locked
+  // until the first touch, so the first tap anywhere on the board unlocks it.
   let actx;
+  document.addEventListener("pointerdown", () => {
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
+  }, { once: true });
   function chime() {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();

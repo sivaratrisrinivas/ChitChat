@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b5a63">
 <title>ChitChat · Waiter</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z' fill='%23fbf8f1' stroke='%233b2a20' stroke-width='3'/><path d='M16 18h32M16 26h24' stroke='%230b6670' stroke-width='4'/></svg>">
-<link rel="stylesheet" href="/static/style.css?v=r3">
+<link rel="stylesheet" href="/static/style.css?v=r5">
 </head>
 <body>
 <header class="topbar">
@@ -18,11 +18,6 @@
   </nav>
 </header>
 <main class="narrow waiter">
-  <section class="table-pick">
-    <p class="step" id="table-label">Which table?</p>
-    <div class="tables" id="tables" role="radiogroup" aria-label="Table number"></div>
-  </section>
-
   <section class="talk">
     <button id="talk" class="talk-btn" type="button" disabled aria-describedby="talk-hint">
       <span class="level" aria-hidden="true"></span>
@@ -46,13 +41,12 @@
   </section>
 
   <section id="ticket" class="chit ticket" hidden aria-live="polite">
-    <h2 id="ticket-title">Table –</h2>
+    <h2><button type="button" id="table-chip" class="table-chip" aria-expanded="false" aria-controls="tables"><span id="ticket-title">Which table?</span></button></h2>
+    <div class="tables table-fix" id="tables" role="radiogroup" aria-label="Table number" hidden></div>
     <ul id="lines" class="lines"></ul>
     <ul id="unmatched" class="lines"></ul>
     <button id="add-item" class="add-item" type="button">+ Add an item</button>
     <ul id="corrections" class="notes"></ul>
-    <div class="perf"></div>
-    <div class="total-row"><span>Total</span><strong id="total" class="mono">₹0</strong></div>
   </section>
 
   <section id="sent" class="chit sent" hidden aria-live="polite">
@@ -66,8 +60,10 @@
     <p id="readback-text" class="readback-text small" hidden></p>
     <p id="action-hint" class="small center"></p>
     <div class="row">
-      <button id="readback" class="btn secondary" type="button">Read back</button>
-      <button id="confirm" class="btn" type="button">Confirm &amp; send</button>
+      <button id="readback" class="btn secondary readback-btn" type="button" aria-label="Read back to the table" title="Read back">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="confirm" class="btn send-btn" type="button">Confirm &amp; send</button>
     </div>
   </div>
   <dialog id="picker" class="picker" aria-labelledby="picker-title">
@@ -85,9 +81,9 @@
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </main>
-<script src="/static/common.js?v=r3"></script>
-<script src="/static/waiter.js?v=r3"></script>
-<script src="/static/voice.js?v=r3"></script>
-<script src="/static/picker.js?v=r3"></script>
+<script src="/static/common.js?v=r5"></script>
+<script src="/static/waiter.js?v=r5"></script>
+<script src="/static/voice.js?v=r5"></script>
+<script src="/static/picker.js?v=r5"></script>
 </body>
 </html>

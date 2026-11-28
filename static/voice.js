@@ -55,7 +55,6 @@
     e.preventDefault();
     if (busy || rec || btn.disabled) return;
     const W = window.ChitChatWaiter;
-    if (!W.state.table) { W.toast("Pick a table first."); return; }
     try {
       stream = stream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch (err) {

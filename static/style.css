@@ -507,15 +507,9 @@ main { padding-top: 1.6rem; }
 }
 .qty { background: linear-gradient(160deg, var(--steel-hi), var(--steel-lo)); border-color: var(--steel-edge); }
 
-/* chits and cards: a marigold rule up top like the slip's printed header */
 .card { border-top-color: var(--leaf); }
-.ticket h2::after,
-.screens .chit h2::after {
-  content: ""; display: block; width: 2.4rem; height: 4px; margin-top: .2rem; border-radius: 2px;
-  background: linear-gradient(90deg, var(--marigold) 0 50%, var(--chili) 50%);
-}
 .btn.secondary { border-color: var(--coffee); }
-.hero .tagline { color: var(--chili); font-weight: 700; }
+.hero .tagline { color: var(--chili); font-family: var(--display); font-weight: 700; font-size: 1.25rem; }
 
 /* landing hero: the anidoodle loop (mid-century gouache), poster still under reduced motion */
 .hero { padding-top: 1rem; }
@@ -526,3 +520,50 @@ main { padding-top: 1.6rem; }
 }
 .hero-video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero h1 { margin-top: .2rem; }
+
+/* =====================================================================
+   Round 3 (Jobs pass): one action per screen, two type voices
+   ===================================================================== */
+.mono { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.readback-text { font-family: var(--sans); }
+
+/* waiter: the table lives on the chit; the picker opens only when it's needed */
+.waiter { padding-top: .6rem; }
+.talk { padding-top: 1.2rem; }
+#talk-hint { margin-top: .4rem; }
+.table-chip {
+  border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer;
+  display: inline-flex; align-items: baseline; gap: .4rem;
+}
+.table-chip::after { content: "change"; font: 600 .75rem/1 var(--sans); color: var(--coffee-soft); text-decoration: underline; text-underline-offset: 3px; }
+.table-chip.missing { color: var(--chili); }
+.table-chip.missing::after { content: none; }
+.table-fix { margin: .5rem 0 .8rem; animation: rise 240ms var(--ease-out); }
+.table-fix .table-btn { aspect-ratio: auto; height: 2.6rem; font-size: 1.05rem; }
+.line.unmatched .line-main { flex-wrap: wrap; }
+.guess {
+  flex: none; border: 0; border-radius: 99px; padding: .45rem .8rem; font-weight: 700; font-size: .9rem;
+  background: var(--leaf); color: var(--on-leaf); transition: transform 140ms var(--ease-out);
+}
+.guess:active { transform: scale(0.95); }
+.actions .row { gap: .6rem; }
+.readback-btn { flex: 0 0 3.4rem !important; padding: 0; height: 3.4rem; border-radius: 50%; }
+.readback-btn svg { width: 1.4rem; height: 1.4rem; }
+.readback-btn.speaking { color: var(--leaf); border-color: var(--leaf); animation: speak 900ms ease-in-out infinite; }
+@keyframes speak { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--leaf) 20%, transparent); } }
+.send-btn { height: 3.4rem; font-size: 1.1rem; }
+
+/* kitchen: read from across the room, tap anywhere on a card */
+.kitchen-screen .topbar::after { content: none; }
+.kitchen-screen main { padding-top: 1rem; }
+.board { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.card { cursor: pointer; }
+.card h2 { font-size: 2rem; }
+.card .meta { font-size: .95rem; }
+.card-items { font-size: 1.45rem; line-height: 1.25; }
+.card-items li { padding: .45rem 0; }
+.card-items .q { font-size: 1.6rem; min-width: 3rem; }
+.card-items em { font-size: 1.05rem; }
+.done-btn { margin-top: .2rem; }
+@media (hover: hover) and (pointer: fine) { .card:hover { box-shadow: 0 0 0 3px var(--leaf-soft), 0 6px 14px -8px rgb(var(--shadow-rgb) / .35); } }
+@media (prefers-reduced-motion: reduce) { .readback-btn.speaking { animation: none; } }

@@ -82,6 +82,7 @@
     state.readBack = false;
     sheet.close();
     renderTicket();
+    W().maybeAutoReadback();
     const name = menuById()[itemId].name;
     toast(u ? `“${u.heard_as}” is now ${name} ×${qty}` : `Added ${name}`);
   }
@@ -106,5 +107,7 @@
     if (first) pick(first.dataset.id);
   });
 
-  window.ChitChatPicker = { open };
+  // One-tap fix from the red line itself: take the best guess without opening the sheet.
+  function pickFor(i, itemId) { target = i; pick(itemId); }
+  window.ChitChatPicker = { open, pickFor };
 })();

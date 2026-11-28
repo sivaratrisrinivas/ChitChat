@@ -44,7 +44,7 @@ The header pill changes from **sample mode** to **live voice**, and the **Hold t
 | Screen | For | What it does |
 |---|---|---|
 | `/` | anyone | Two lines about the product, links to both screens, and a **Key not set** banner when there's no key. |
-| `/waiter` | phone | Pick a table (1–12), **hold to talk**, and see the transcript and the parsed ticket. Change quantities, notes ("no onion", "parcel") or lines. Red lines are words that aren't on the menu: **tap one to pick the right item**. Then **Read back** and **Confirm & send**. There is also a **Replay sample order** dropdown. |
+| `/waiter` | phone | **Hold to talk** and say the table first ("Table 4, do masala dosa…"). The table comes from the words; the 1–12 picker opens on the chit only if no table was heard, or when you tap the table to change it. Change quantities, notes ("no onion", "parcel") or lines. Red lines are words that aren't on the menu: tap the suggested item to fix it in one tap, or tap the line to pick from the menu. A clean chit **reads itself back** (the speaker button replays it), then **Confirm & send**. The **Replay sample order** dropdown shows without a key, or with `?demo` once a key is set. |
 | `/kitchen` | laptop or tablet | Live ticket cards over WebSocket, newest first, with table, time, items, quantities, notes and time since the order. A card turns amber after 10 minutes and red after 20, and a soft chime plays for each new ticket. **Done** clears a card, and **Undo** under **Recently done** brings it back. |
 
 <p align="center">
@@ -141,7 +141,7 @@ Judges have no key, so the full flow runs without one:
 
 1. **Replay sample order** on `/waiter` loads a saved order from `data/samples/<id>/`: `transcript.txt`, the expected `ticket.json`, and `meta.json` (title, table, label). If an `audio.webm` or `audio.wav` file is present, it plays in the browser.
 2. The transcript goes through the same `POST /api/parse` as live voice. Without a key, that is the **rule-based parser** alone, so sample mode really parses each order. Nothing is pre-baked.
-3. From there it's the normal flow: edit or tap-to-fix, **Read back** (browser speech), **Confirm & send**, the card appears on `/kitchen`, then **Done**.
+3. From there it's the normal flow: edit or tap-to-fix, the automatic **readback** (browser speech), **Confirm & send**, the card appears on `/kitchen`, then tap the card (or its **Done** button).
 
 The five samples cover a Hinglish self-correction ("nahi, do"), a Kannada-script order with notes ("no onion", "parcel"), romanised Kannada with the quantity after the item, an item swapped mid-sentence, and two items that aren't on the menu, to show tap-to-fix. To add a real recorded order, create a new folder in `data/samples/` with the same three files plus `audio.webm`.
 
