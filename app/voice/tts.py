@@ -5,8 +5,10 @@ import base64
 
 from .sarvam import TTS_MODEL, TTS_URL, SarvamError, post
 
-# Persona IDs are tied to a language (docs.sarvam.ai voices catalog).
-SPEAKERS = {"en-IN": "simran_en_customer", "hi-IN": "simran_hi_assistant", "kn-IN": "chaitra_kn_conversation"}
+# bulbul:v4-flash persona IDs are tied to a language (docs.sarvam.ai text-to-speech/voices,
+# checked 2026-11-28). Tamil has no "conversation" persona; vijay_ta_narration is the closest.
+SPEAKERS = {"en-IN": "simran_en_customer", "hi-IN": "simran_hi_assistant", "kn-IN": "chaitra_kn_conversation",
+            "ta-IN": "vijay_ta_narration", "te-IN": "kavitha_te_conversation"}
 
 
 async def synthesize(text: str, language_code: str = "en-IN") -> bytes:

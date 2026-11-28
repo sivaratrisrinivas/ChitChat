@@ -27,8 +27,14 @@ def menu_vocabulary() -> str:
     # Self-correction words, so "nahi, do" survives recognition.
     vocab.append({"word": "nahi", "sounds_like": ["nahin", "nai"],
                   "description": "Hindi for 'no'; the waiter is correcting the previous dish or quantity"})
-    vocab.append({"word": "illa", "sounds_like": ["ila"],
-                  "description": "Kannada for 'no'; the waiter is correcting the previous dish or quantity"})
+    vocab.append({"word": "illa", "sounds_like": ["ila", "இல்ல"],
+                  "description": "Kannada or Tamil for 'no'; the waiter is correcting the previous dish or quantity"})
+    vocab.append({"word": "kaadu", "sounds_like": ["kadu", "కాదు"],
+                  "description": "Telugu for 'no'; the waiter is correcting the previous dish or quantity"})
+    vocab.append({"word": "vaddu", "sounds_like": ["vadhu", "వద్దు"],
+                  "description": "Telugu for 'don't want'; removes the previous dish or is part of a note"})
+    vocab.append({"word": "vendaam", "sounds_like": ["vendam", "வேண்டாம்"],
+                  "description": "Tamil for 'don't want'; removes the previous dish or is part of a note"})
     return json.dumps(vocab, ensure_ascii=False)
 
 
@@ -44,8 +50,9 @@ async def dictate(audio: bytes, filename: str, content_type: str) -> dict:
         "language_code": "auto",
         "mode": "codemix",
         "vocabulary": menu_vocabulary(),
-        "context": json.dumps({"text": "A waiter in a Bengaluru udupi restaurant speaking a table's food order "
-                                       "in Kannada, Hindi and English. Quantities, dish names, and changes like 'nahi, do'."}),
+        "context": json.dumps({"text": "A waiter in a South Indian restaurant speaking a table's food order "
+                                       "in Kannada, Tamil, Telugu, Hindi and English. Quantities, dish names, "
+                                       "and changes like 'nahi, do', 'illa, rendu' or 'kaadu, moodu'."}),
     })
     return {
         "transcript": data.get("transcript") or data.get("text") or "",

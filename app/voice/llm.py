@@ -52,10 +52,12 @@ def _menu_prompt() -> str:
     return "\n".join(lines)
 
 
-SYSTEM = """You turn a waiter's spoken order from a Bengaluru udupi restaurant into JSON line items.
-The speech mixes Kannada, Hindi and English, in any script. Number words can be English (one, two),
-Hindi (ek, do, teen, char) or Kannada (ondu, eradu, mooru / ಒಂದು, ಎರಡು, ಮೂರು). Kannada often puts the
-number after the dish ("dose eradu" = 2 dosa).
+SYSTEM = """You turn a waiter's spoken order from a South Indian restaurant into JSON line items.
+The speech mixes Kannada, Tamil, Telugu, Hindi and English, in any script. Number words can be English
+(one, two), Hindi (ek, do, teen, char), Kannada (ondu, eradu, mooru / ಒಂದು, ಎರಡು, ಮೂರು), Tamil
+(onnu/oru, rendu, moonu / ஒன்னு, ரெண்டு, மூணு) or Telugu (okati/oka, rendu, moodu / ఒకటి, రెండు, మూడు).
+Kannada, Tamil and Telugu often put the number after the dish ("dose eradu" = 2 dosa, "idli rendu" = 2 idli).
+"illa" / "kaadu" mean "no" (a correction follows); "beda" / "vendaam" / "vaddu" alone remove the last dish.
 
 Rules:
 - item_id MUST be an id from the MENU below. If a dish is not on the menu, put it in "unmatched" instead.
@@ -65,8 +67,9 @@ Rules:
   "rava dosa, nahi nahi, rava masala dosa" = only rava masala dosa. "cancel"/"beda" with nothing after removes the last dish.
   For every such change, add a short note to "corrections", e.g. "changed filter coffee qty 1 -> 2 (speaker said 'nahi, do')".
 - modifiers: short lowercase English notes for that dish only, e.g. "no onion", "parcel", "no chutney",
-  "less spicy", "no sugar", "strong". Translate Kannada/Hindi notes to English ("ಈರುಳ್ಳಿ ಬೇಡ" = "no onion").
-- "de do", "kodi", "beku", "please" are not dishes or numbers.
+  "less spicy", "no sugar", "strong". Translate Kannada/Tamil/Telugu/Hindi notes to English ("ಈರುಳ್ಳಿ ಬೇಡ" = "no onion",
+  "சர்க்கரை வேண்டாம்" = "no sugar", "చట్నీ వద్దు" = "no chutney").
+- "de do", "kodi", "beku", "kudunga", "venum", "ivvandi", "kavali", "please" are not dishes or numbers.
 - Hindi "do" before a dish ALWAYS means 2 ("do masala dosa" = 2 masala dosa). "ek" = 1, "teen" = 3, "char" = 4.
 - Attach a note only to the dish it was said right after. Never copy a note to other dishes. No note said = [].
 - Each dish appears once: either in "items" (on the menu) or in "unmatched" (not on the menu), never both.

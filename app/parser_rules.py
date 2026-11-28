@@ -4,17 +4,18 @@ It turns a code-mixed transcript such as
     "Table 4, do masala dosa, ek filter coffee, nahi, do filter coffee, ek vada no chutney"
 into the fixed line-item schema, with no AI at all:
 
-1. Tokenize, split into segments on commas and "and / aur / mattu".
+1. Tokenize, split into segments on commas and "and / aur / mattu / mariyu".
 2. Turn each segment into events: QTY, ITEM, MOD (modifier), MARK (self-correction), UNK.
 3. Walk the events, binding quantities to items (Hindi/English say "do dosa",
-   Kannada often says "dose eradu") and applying corrections ("nahi, do").
+   Kannada, Tamil and Telugu often say "dose eradu" / "idli rendu") and applying
+   corrections ("nahi, do", "illa, rendu", "kaadu, moodu").
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
 
-from .menu import MATCH_THRESHOLD, get_menu, normalize
+from .menu import MATCH_THRESHOLD, get_menu, match_key, normalize
 
 # ---------------------------------------------------------------- vocabulary
 
@@ -32,12 +33,27 @@ NUMBERS_KN = {"ondu": 1, "eradu": 2, "yeradu": 2, "mooru": 3, "muru": 3, "naalku
               "ombattu": 9, "hattu": 10, "hannondu": 11, "hanneradu": 12,
               "ಒಂದು": 1, "ಎರಡು": 2, "ಮೂರು": 3, "ನಾಲ್ಕು": 4, "ಐದು": 5, "ಆರು": 6, "ಏಳು": 7, "ಎಂಟು": 8,
               "ಒಂಬತ್ತು": 9, "ಹತ್ತು": 10, "ಹನ್ನೊಂದು": 11, "ಹನ್ನೆರಡು": 12}
+NUMBERS_TA = {"onnu": 1, "ondru": 1, "oru": 1, "rendu": 2, "irandu": 2, "moonu": 3, "munu": 3, "moondru": 3,
+              "naalu": 4, "nalu": 4, "naangu": 4, "anju": 5, "ainthu": 5, "aaru": 6, "ezhu": 7, "yezhu": 7,
+              "ettu": 8, "onbathu": 9, "ombodhu": 9, "pathu": 10, "paththu": 10, "padhinonnu": 11,
+              "pannendu": 12, "panirendu": 12,
+              "ஒன்று": 1, "ஒன்னு": 1, "ஒரு": 1, "இரண்டு": 2, "ரெண்டு": 2, "மூன்று": 3, "மூணு": 3,
+              "நான்கு": 4, "நாலு": 4, "ஐந்து": 5, "அஞ்சு": 5, "ஆறு": 6, "ஏழு": 7, "எட்டு": 8,
+              "ஒன்பது": 9, "பத்து": 10, "பதினொன்று": 11, "பன்னிரண்டு": 12}
+NUMBERS_TE = {"okati": 1, "okka": 1, "oka": 1, "moodu": 3, "mudu": 3, "naalugu": 4, "nalugu": 4,
+              "edu": 7, "yedu": 7, "enimidi": 8, "tommidi": 9, "padi": 10, "padakondu": 11,
+              "ఒకటి": 1, "ఒక": 1, "ఒక్క": 1, "రెండు": 2, "మూడు": 3, "నాలుగు": 4, "ఐదు": 5, "ఆరు": 6,
+              "ఏడు": 7, "ఎనిమిది": 8, "తొమ్మిది": 9, "పది": 10, "పదకొండు": 11, "పన్నెండు": 12}
+# Telugu shares rendu (2), aidu (5), aaru (6) and pannendu (12) with the tables above.
 
 # Self-correction markers: what comes next replaces the last line.
 MARKERS = {"nahi", "nahin", "nai", "no", "illa", "alla", "sorry", "actually", "cancel", "wait",
-           "beda", "nako", "hatao", "नहीं", "नही", "ಇಲ್ಲ", "ಅಲ್ಲ", "ಬೇಡ", "sorry,"}
+           "beda", "nako", "hatao", "नहीं", "नही", "ಇಲ್ಲ", "ಅಲ್ಲ", "ಬೇಡ", "sorry,",
+           "illai", "vendaam", "vendam", "venaam", "venam", "இல்ல", "இல்லை", "வேண்டாம்", "வேணாம்",
+           "kaadu", "kadu", "ledu", "vaddu", "కాదు", "లేదు", "వద్దు"}
 # Markers that, with nothing after them, remove the last line ("ek vada... cancel").
-REMOVE_MARKERS = {"cancel", "beda", "hatao", "ಬೇಡ"}
+REMOVE_MARKERS = {"cancel", "beda", "hatao", "ಬೇಡ", "vendaam", "vendam", "venaam", "venam",
+                  "வேண்டாம்", "வேணாம்", "vaddu", "వద్దు"}
 
 # Spoken modifier phrase -> canonical modifier. Matched before markers, so
 # "no chutney" is a modifier while a lone "no" is a correction.
@@ -60,6 +76,12 @@ MODIFIER_PHRASES = {
     "by two": "by two", "strong": "strong", "light": "light", "crispy": "crispy",
     "parcel": "parcel", "parcels": "parcel", "takeaway": "parcel", "take away": "parcel", "pack": "parcel",
     "ಪಾರ್ಸೆಲ್": "parcel", "पार्सल": "parcel", "hot": "hot", "cold": "cold", "no ice": "no ice",
+    # Tamil ("vendaam" = don't want) and Telugu ("vaddu" = don't want, "takkuva" = less)
+    "onion vendaam": "no onion", "vengayam vendaam": "no onion", "onion vaddu": "no onion",
+    "ullipaya vaddu": "no onion", "chutney vendaam": "no chutney", "chutney vaddu": "no chutney",
+    "sugar vendaam": "no sugar", "sakkarai vendaam": "no sugar", "sugar vaddu": "no sugar",
+    "chakkera vaddu": "no sugar", "sugar takkuva": "less sugar",
+    "chakkera takkuva": "less sugar", "kaaram kammi": "less spicy", "kaaram takkuva": "less spicy",
 }
 # Script words used inside notes, mapped to the Latin spellings above, so mixed
 # output like "no चटनी" or "ಈರುಳ್ಳಿ beda" still reads as a note.
@@ -69,6 +91,13 @@ NOTE_WORDS = {
     "ಬೇಡ": "beda", "सांभर": "sambar", "सांबर": "sambar", "ಸಾಂಬಾರ್": "sambar", "ಖಾರ": "khara",
     "ಕಮ್ಮಿ": "kammi", "तीखा": "teekha", "कम": "kam", "ज्यादा": "zyada", "ज़्यादा": "zyada",
     "ಜಾಸ್ತಿ": "jaasti", "बिना": "bina", "ऑनियन": "onion", "ಆನಿಯನ್": "onion", "शुगर": "sugar", "ಶುಗರ್": "sugar",
+    "vendam": "vendaam", "venaam": "vendaam", "venam": "vendaam", "வேண்டாம்": "vendaam", "வேணாம்": "vendaam",
+    "சட்னி": "chutney", "வெங்காயம்": "vengayam", "ஆனியன்": "onion", "சர்க்கரை": "sakkarai",
+    "சக்கரை": "sakkarai", "சுகர்": "sugar", "பார்சல்": "parcel", "காரம்": "kaaram", "கம்மி": "kammi",
+    "சாம்பார்": "sambar", "எக்ஸ்ட்ரா": "extra",
+    "వద్దు": "vaddu", "చట్నీ": "chutney", "ఉల్లిపాయ": "ullipaya", "ఉల్లిపాయలు": "ullipaya",
+    "ఆనియన్": "onion", "చక్కెర": "chakkera", "షుగర్": "sugar", "పార్సెల్": "parcel", "పార్సిల్": "parcel",
+    "కారం": "kaaram", "తక్కువ": "takkuva", "సాంబార్": "sambar", "ఎక్స్ట్రా": "extra",
 }
 _MOD_TOKENS = sorted(((tuple(k.split()), v) for k, v in MODIFIER_PHRASES.items()), key=lambda kv: -len(kv[0]))
 
@@ -77,18 +106,24 @@ FILLERS = {"table", "number", "plate", "plates", "piece", "pieces", "pcs", "cup"
            "please", "pls", "and", "also", "then", "bhi", "aur", "mattu", "matte", "ge", "gu", "kodi", "kodu",
            "beku", "dijiye", "dijie", "lao", "laao", "lana", "chahiye", "bhaiya", "anna", "sir", "saar",
            "madam", "jaldi", "fast", "the", "a", "an", "of", "x", "times", "order", "for", "hai", "ko",
-           "ಟೇಬಲ್", "ಪ್ಲೇಟ್", "ಮತ್ತು", "ಕೊಡಿ", "ಬೇಕು", "टेबल", "प्लेट", "और", "दीजिए", "लाओ", "भी"}
+           "ಟೇಬಲ್", "ಪ್ಲೇಟ್", "ಮತ್ತು", "ಕೊಡಿ", "ಬೇಕು", "टेबल", "प्लेट", "और", "दीजिए", "लाओ", "भी",
+           "kudunga", "kodunga", "venum", "vennum", "thambi", "ivvandi", "kavali", "babu", "more",
+           "டேபிள்", "பிளேட்", "குடுங்க", "கொடுங்க", "வேணும்", "టేబుల్", "ప్లేట్", "ఇవ్వండి", "కావాలి"}
 # Phrases removed before parsing ("de do" = "give", not "two").
 STRIP_PHRASES = [r"\bde do\b", r"\bdedo\b", r"\bde dijiye\b", r"\bले आओ\b", r"\bदे दो\b", r"\bkodi saar\b"]
-SEGMENT_WORDS = {"and", "aur", "mattu", "then", "phir", "ಮತ್ತು", "और", "फिर"}
-TABLE_WORDS = {"table", "ಟೇಬಲ್", "टेबल", "tebal", "tabel"}
+SEGMENT_WORDS = {"and", "aur", "mattu", "then", "phir", "ಮತ್ತು", "और", "फिर",
+                 "appuram", "apram", "mariyu", "inka", "அப்புறம்", "மற்றும்", "మరియు", "ఇంకా"}
+TABLE_WORDS = {"table", "ಟೇಬಲ್", "टेबल", "tebal", "tabel", "டேபிள்", "టేబుల్"}
+# Languages that often put the number after the dish ("dose eradu", "idli rendu").
+POSTFIX_LANGS = {"kn", "ta", "te"}
 
 
 def number_value(tok: str) -> tuple[int, str] | None:
     """(value, language) for a quantity token, else None."""
     if tok.isdigit():
         return int(tok), "digit"
-    for lang, table in (("en", NUMBERS_EN), ("hi", NUMBERS_HI), ("kn", NUMBERS_KN)):
+    for lang, table in (("en", NUMBERS_EN), ("hi", NUMBERS_HI), ("kn", NUMBERS_KN),
+                        ("ta", NUMBERS_TA), ("te", NUMBERS_TE)):
         if tok in table:
             return table[tok], lang
     return None
@@ -118,7 +153,7 @@ def _tokenize(transcript: str) -> tuple[list[list[str]], int | None]:
     while i < len(raw):
         if raw[i] in TABLE_WORDS:
             j = i + 1
-            while j < len(raw) and raw[j] in {"number", "no", "ನಂಬರ್", "नंबर", "segbreak"}:
+            while j < len(raw) and raw[j] in {"number", "no", "ನಂಬರ್", "नंबर", "நம்பர்", "నంబర్", "segbreak"}:
                 j += 1
             if j < len(raw) and (nv := number_value(raw[j])):
                 table = table or nv[0]
@@ -158,7 +193,7 @@ def _match_item(toks: list[str], i: int) -> tuple[str, int, float] | None:
         if len(window) < n or any(number_value(w) or w in MARKERS for w in window[1:]):
             break
         phrase = " ".join(window)
-        if n == 1 and len(phrase) < 3:
+        if n == 1 and len(match_key(phrase)) < 3:     # script words count by sound: "டீ" = "tii"
             continue
         item_id, score = menu.best_match(phrase)
         if item_id and score >= MATCH_THRESHOLD and (best is None or score >= best[2]):
@@ -240,8 +275,8 @@ def parse(transcript: str, table: int | None = None) -> dict:
 
             if ev.kind == "QTY":
                 q = ev.value
-                kannada_postfix = (ev.lang == "kn" and last_in_seg is not None and not last_in_seg.explicit)
-                if nxt and nxt.kind in ("ITEM", "UNK") and not kannada_postfix:
+                postfix = (ev.lang in POSTFIX_LANGS and last_in_seg is not None and not last_in_seg.explicit)
+                if nxt and nxt.kind in ("ITEM", "UNK") and not postfix:
                     pending_qty = (q, ev.text)
                 elif correction and lines:
                     apply_qty_to_last(q, f"{correction}, {ev.text}")
@@ -313,12 +348,18 @@ def parse(transcript: str, table: int | None = None) -> dict:
 
 
 def detect_language(transcript: str) -> str:
-    """Rough language tag for storage: kn, hi, en or a '+' mix."""
+    """Rough language tag for storage: kn, ta, te, hi, en or a '+' mix."""
     t = transcript or ""
     toks = set(normalize(t).split())
     langs = set()
     if re.search(r"[ಀ-೿]", t) or toks & (set(NUMBERS_KN) | {"beda", "kodi", "beku", "mattu"}):
         langs.add("kn")
+    if re.search(r"[஀-௿]", t) or toks & ({"onnu", "oru", "moonu", "naalu", "anju", "vendaam", "vendam",
+                                           "kudunga", "venum", "illai", "pathu"}):
+        langs.add("ta")
+    if re.search(r"[ఀ-౿]", t) or toks & ({"okati", "okka", "moodu", "naalugu", "vaddu", "kaadu", "ivvandi",
+                                           "kavali", "mariyu"}):
+        langs.add("te")
     if re.search(r"[ऀ-ॿ]", t) or toks & ({k for k in NUMBERS_HI if k.isascii()} | {"nahi", "aur", "chahiye"}):
         langs.add("hi")
     if re.search(r"[a-zA-Z]", t):

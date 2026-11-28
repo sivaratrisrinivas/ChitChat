@@ -102,3 +102,88 @@ def test_mixed_script_notes():
     got = check_ticket(parse("Table 4. 2 मसाला डोसा, 1 filter coffee. नहीं नहीं, 2 filter coffee, 1 वड़ा, no चटनी।"), None)
     assert lines(got) == [("masala_dosa", 2, []), ("filter_coffee", 2, []), ("vada", 1, ["no chutney"])]
     assert len(got["corrections"]) == 1
+
+
+# ---------------------------------------------------------------- Tamil and Telugu
+# The first transcripts in each table are what Sarvam Dictate returned for our Bulbul test
+# clips (tamil: vijay_ta_narration / gokul_ta_narration, telugu: kavitha_te_conversation /
+# pooja_te_conversation), checked end to end through /waiter on 2026-11-28.
+
+TAMIL = [
+    ("Table 5, 2 மசாலா தோசை, 1 filter coffee, இல்ல 2 filter coffee.",
+     5, [("masala_dosa", 2, []), ("filter_coffee", 2, [])]),
+    ("Table 3, இட்லி 3, வடை 2, 1 பொங்கல் parcel.",
+     3, [("idli", 3, []), ("vada", 2, []), ("pongal", 1, ["parcel"])]),
+    ("Table 8, 1 rava dosai, 2 tea, சர்க்கரை வேண்டாம், 1 lemon rice.",
+     8, [("rava_dosa", 1, []), ("tea", 2, ["no sugar"]), ("lemon_rice", 1, [])]),
+    # romanised Tanglish, number words after the dish
+    ("table aaru, idli rendu, vadai onnu, thayir sadam rendu parcel",
+     6, [("idli", 2, []), ("vada", 1, []), ("curd_rice", 2, ["parcel"])]),
+    # Tamil script number words
+    ("டேபிள் நாலு, ரெண்டு மசாலா தோசை, ஒரு காபி",
+     4, [("masala_dosa", 2, []), ("filter_coffee", 1, [])]),
+]
+
+TELUGU = [
+    ("Table 2, 2 మసాలా దోస, 1 filter coffee కాదు, 3 filter coffee.",
+     2, [("masala_dosa", 2, []), ("filter_coffee", 3, [])]),
+    ("table 7, idli 2, vada 1, ఒక upma parcel.",
+     7, [("idli", 2, []), ("vada", 1, []), ("upma", 1, ["parcel"])]),
+    ("table 4, 1 plain dosa, chutney వద్దు, 2 tea, 1 పెరుగన్నం.",
+     4, [("plain_dosa", 1, ["no chutney"]), ("tea", 2, []), ("curd_rice", 1, [])]),
+    # romanised, number words after the dish
+    ("table moodu, dosa rendu, perugu annam okati, tea naalugu chakkera vaddu",
+     3, [("plain_dosa", 2, []), ("curd_rice", 1, []), ("tea", 4, ["no sugar"])]),
+    # Telugu script number words
+    ("టేబుల్ ఐదు, రెండు ఇడ్లీ, ఒక మసాలా దోశ",
+     5, [("idli", 2, []), ("masala_dosa", 1, [])]),
+]
+
+
+@pytest.mark.parametrize("transcript,table,want", TAMIL + TELUGU, ids=lambda v: v if isinstance(v, str) else "")
+def test_tamil_and_telugu_orders(transcript, table, want):
+    got = check_ticket(parse(transcript), None)
+    assert got["table"] == table
+    assert lines(got) == want
+    assert got["unmatched"] == []
+
+
+def test_tamil_and_telugu_remove_words():
+    # "vendaam" (Tamil) and "vaddu" (Telugu) on their own remove the last dish, like "beda".
+    assert lines(check_ticket(parse("rendu idli, oru vadai, vendaam"), 1)) == [("idli", 2, [])]
+    assert lines(check_ticket(parse("రెండు ఇడ్లీ, ఒక వడ, వద్దు"), 1)) == [("idli", 2, [])]
+
+
+def test_tamil_and_telugu_corrections():
+    got = check_ticket(parse("oru coffee, illa, rendu coffee"), 1)
+    assert lines(got) == [("filter_coffee", 2, [])] and len(got["corrections"]) == 1
+    got = check_ticket(parse("oka tea, kaadu, moodu tea"), 1)
+    assert lines(got) == [("tea", 3, [])] and len(got["corrections"]) == 1
+
+
+def test_one_more_is_not_an_item():
+    # Tamil மோர் (buttermilk) reads "mor"; English "one more" must not become buttermilk.
+    assert lines(check_ticket(parse("one more filter coffee"), 1)) == [("filter_coffee", 1, [])]
+
+
+def test_language_detection_tamil_telugu():
+    assert detect_language("இட்லி 3, வடை 2") == "ta"
+    assert detect_language("ఇడ్లీ రెండు") == "te"
+    assert detect_language("Table 5, 2 மசாலா தோசை") == "en+ta"
+    assert "te" in detect_language("dosa rendu, chutney vaddu")
+
+
+def test_transliteration_tamil_telugu():
+    from app.translit import to_latin
+    assert to_latin("இட்லி") == "idli"            # Tamil stop voiced after a vowel
+    assert to_latin("வடை") == "vadai"
+    assert to_latin("மசாலா") == "masaalaa"         # ச between vowels is "s"
+    assert to_latin("ஊத்தப்பம்") == "uuttappam"     # doubled letters stay voiceless
+    assert to_latin("సాంబార్") == "saanbaar"
+    assert to_latin("దోశ") == "dosha"
+
+
+def test_short_script_words_still_match():
+    # Two-letter script words: Tamil டீ (tea) and Telugu వడ (vada).
+    assert lines(check_ticket(parse("ரெண்டு டீ"), 1)) == [("tea", 2, [])]
+    assert lines(check_ticket(parse("ఒక వడ"), 1)) == [("vada", 1, [])]

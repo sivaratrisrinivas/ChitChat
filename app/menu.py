@@ -26,9 +26,9 @@ SUGGEST_THRESHOLD = 65
 
 
 def normalize(text: str) -> str:
-    """Lowercase, NFC, collapse punctuation and whitespace. Keeps Indic scripts."""
+    """Lowercase, NFC, collapse punctuation and whitespace. Keeps Devanagari, Tamil, Telugu and Kannada."""
     text = unicodedata.normalize("NFC", text or "").lower()
-    text = re.sub(r"[^\w\sऀ-ॿಀ-೿]", " ", text)
+    text = re.sub(r"[^\w\sऀ-ॿ஀-௿ఀ-౿ಀ-೿]", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 

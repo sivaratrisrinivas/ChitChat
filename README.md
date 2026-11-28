@@ -2,7 +2,7 @@
 
 **Speak the order. Get the chit.**
 
-A waiter at a neighbourhood restaurant speaks a table's order in whatever mix of Kannada, Hindi and English comes naturally. The kitchen gets a clean, itemised ticket on a live board. This replaces the handwritten order slip and the English-only POS menu.
+A waiter at a neighbourhood restaurant speaks a table's order in whatever mix of Kannada, Tamil, Telugu, Hindi and English comes naturally. The kitchen gets a clean, itemised ticket on a live board. This replaces the handwritten order slip and the English-only POS menu.
 
 > "Table 4, do masala dosa, ek filter coffee, nahi, do filter coffee, ek vada no chutney."
 >
@@ -112,7 +112,7 @@ Solid arrows run with no key. Dashed arrows and yellow boxes are the Sarvam path
 
 - **Backend:** Python 3.11, FastAPI, Uvicorn, SQLite (standard library), `rapidfuzz` for menu matching, `httpx` for Sarvam calls.
 - **Frontend:** plain HTML, vanilla JS and one CSS file, served by FastAPI. No build step.
-- **Data:** `data/menu.json` (41 udupi items with `sounds_like` spellings in Latin, Kannada and Devanagari scripts), and SQLite tables `orders` and `order_items`.
+- **Data:** `data/menu.json` (41 udupi items with `sounds_like` spellings in Latin, Kannada, Tamil, Telugu and Devanagari scripts), and SQLite tables `orders` and `order_items`.
 - **Swappable AI:** the LLM sits behind an `OrderParser` interface (`app/voice/llm.py`), and speech-to-text is one module (`app/voice/stt.py`). The rule parser and the menu checks need no AI at all.
 
 API: `POST /api/transcribe`, `POST /api/parse`, `POST /api/readback`, `POST /api/orders`, `PATCH /api/orders/{id}`, `GET /api/orders?status=open`, `WS /ws/board`, `GET /api/samples`, `POST /api/samples/{id}/replay`, `GET /api/menu`, `GET /api/status`.
@@ -129,7 +129,9 @@ API: `POST /api/transcribe`, `POST /api/parse`, `POST /api/readback`, `POST /api
 ## Limits
 
 - One restaurant, no logins, no payments, no printer, no POS link. These are out of scope for this round.
-- The rule parser knows number words in English, Hindi and Kannada. Tamil and Telugu orders need a key (Sarvam speech-to-text, then the LLM assist), and they haven't been tested.
+- Five languages are supported and tested: Kannada, Tamil, Telugu, Hindi and English, mixed in any script. Sarvam understands more Indian languages, but the rule parser doesn't know their number words and correction words yet.
+- Live voice was tested with generated speech (Sarvam Bulbul voices, 2–3 orders per language through `/waiter`), not yet with real waiters. In one Telugu clip, speech-to-text heard కాదు ("no") as "color", so the correction was missed; the readback catches that, and one tap fixes it.
+- Readback is always in English, the language the kitchen ticket is in.
 - Each voice clip is capped at 28 seconds (Sarvam's limit for one request is 30 s).
 - Live voice needs the microphone, so it only works on `localhost` or over `https`.
 - Without a key, readback uses the browser's built-in voice, which varies by browser and OS.
@@ -145,4 +147,4 @@ Judges have no key, so the full flow runs without one:
 
 The five samples cover a Hinglish self-correction ("nahi, do"), a Kannada-script order with notes ("no onion", "parcel"), romanised Kannada with the quantity after the item, an item swapped mid-sentence, and two items that aren't on the menu, to show tap-to-fix. To add a real recorded order, create a new folder in `data/samples/` with the same three files plus `audio.webm`.
 
-Tests: `pip install -r requirements.txt pytest && pytest` checks the rule parser against every sample's expected ticket.
+Tests: `pip install -r requirements.txt pytest && pytest` checks the rule parser against every sample's expected ticket, plus Tamil and Telugu orders (real speech-to-text output and romanised forms).
