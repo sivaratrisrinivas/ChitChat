@@ -1,31 +1,14 @@
 /* ChitChat */
 :root {
-  /* Fresh leaf: banana leaf, filter coffee, receipt paper */
-  --leaf: #13804b;
-  --leaf-dark: #0c5e36;
-  --leaf-light: #22a866;
-  --leaf-ink: #0c6b3c;          /* leaf-coloured text on paper */
-  --leaf-soft: #e0f3e7;
-  --leaf-soft-hover: #c9ead5;
-  --on-leaf: #ffffff;
-  --coffee: #3b2a20;
-  --coffee-soft: #84715f;
-  --on-coffee: #ffffff;
-  --paper: #ffffff;
-  --paper-edge: #ebe5da;
-  --bg: #f4f0e7;
-  --field: #ffffff;
-  --ink: #1c1612;
-  --chili: #d0382a;
-  --chili-soft: #fde8e5;
-  --turmeric: #f0ad2e;
-  --note: #fff4d4;
-  --topbar: #ffffff;
-  --topbar-ink: #0c5e36;
-  --disabled: #d9d3c7;
-  --scripted-bg: #f1e7d8;
-  --hover-paper: #f6f2ea;
-  --shadow-rgb: 40 35 25;
+  /* Peacock wall: lime-washed peacock-blue walls, steel tumblers, marigold toran, kumkum */
+  --leaf: #0b6670; --leaf-dark: #074850; --leaf-light: #128894; --leaf-ink: #0a5961;
+  --leaf-soft: #dcefee; --leaf-soft-hover: #c6e5e3; --on-leaf: #ffffff;
+  --coffee: #2e2620; --coffee-soft: #6f6a62; --on-coffee: #ffe7a6;
+  --paper: #fffcf3; --paper-edge: #e3dccb; --bg: #e7f0ec; --field: #fffcf3; --ink: #1d1a17;
+  --chili: #c8162f; --chili-soft: #fbe2e5; --turmeric: #f5a623; --note: #fff1cc;
+  --topbar: #0b5a63; --topbar-ink: #ffcc4d; --head-ink: #0a5961;
+  --marigold: #ffb320; --marigold-deep: #e8710a; --toran-leaf: #3b8f3a; --toran-string: #f5e6c0;
+  --disabled: #cfd6d2; --scripted-bg: #e9e1cc; --hover-paper: #f2f6f3; --shadow-rgb: 20 50 50;
   --radius: 10px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -468,7 +451,6 @@ button, .btn, .chip, .cat, .table-btn {
 @keyframes drop { from { opacity: 0; transform: translateY(-26px) rotate(-2.5deg); } 25% { opacity: 1; } }
 @keyframes glow { from { background-color: var(--leaf-soft); } }
 .empty p { margin: 0; }
-.empty-art { display: block; width: 168px; height: 168px; margin: 0 auto .6rem; object-fit: cover; border-radius: 50%; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
@@ -479,3 +461,68 @@ button, .btn, .chip, .cat, .table-btn {
 }
 .card header { flex-wrap: wrap; }
 .card h2 { white-space: nowrap; }
+
+/* =====================================================================
+   Round 2 (Peacock wall): painted header, toran, steel, signboard type
+   ===================================================================== */
+@font-face {
+  font-family: "Baloo 2"; font-style: normal; font-weight: 500 800; font-display: swap;
+  src: url(/static/fonts/baloo2-latin.woff2) format("woff2");
+}
+:root {
+  --display: "Baloo 2", var(--sans);
+  --steel-hi: #f4f6f7; --steel-lo: #c3c9ce; --steel-edge: #a9b0b6;
+}
+.brand,
+h1, h2,
+.step, .talk-btn,
+.stamp { font-family: var(--display); }
+.brand { font-size: 1.35rem; font-weight: 800; letter-spacing: .02em; }
+h1, .board-head h1, .sent h2 { color: var(--head-ink); }
+.step { font-size: 1.3rem; font-weight: 700; }
+.step.done { color: var(--coffee-soft); }
+
+/* painted header + hanging toran of marigolds and mango leaves */
+.topbar { position: relative; z-index: 6; border-bottom: 0; }
+.topbar nav a { color: var(--topbar-ink); }
+.topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 18px; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 7px, var(--marigold) 0 4.5px, var(--marigold-deep) 5px 6px, transparent 6.5px) 0 0 / 26px 18px repeat-x,
+    conic-gradient(from -20deg at 50% 100%, var(--toran-leaf) 0 40deg, transparent 0) 13px 1px / 26px 15px repeat-x,
+    linear-gradient(var(--toran-string), var(--toran-string)) 0 0 / 100% 2px no-repeat;
+}
+main { padding-top: 1.6rem; }
+
+/* steel: table numbers like tumbler rims, qty stepper like a steel plate */
+.table-btn {
+  background: linear-gradient(160deg, var(--steel-hi), var(--steel-lo));
+  border: 1px solid var(--steel-edge); color: var(--coffee);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 3px rgb(var(--shadow-rgb) / .18);
+  font-family: var(--display); font-size: 1.2rem;
+}
+.table-btn.on {
+  background: var(--marigold); border-color: var(--marigold-deep); color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--marigold-deep);
+}
+.qty { background: linear-gradient(160deg, var(--steel-hi), var(--steel-lo)); border-color: var(--steel-edge); }
+
+/* chits and cards: a marigold rule up top like the slip's printed header */
+.card { border-top-color: var(--leaf); }
+.ticket h2::after,
+.screens .chit h2::after {
+  content: ""; display: block; width: 2.4rem; height: 4px; margin-top: .2rem; border-radius: 2px;
+  background: linear-gradient(90deg, var(--marigold) 0 50%, var(--chili) 50%);
+}
+.btn.secondary { border-color: var(--coffee); }
+.hero .tagline { color: var(--chili); font-weight: 700; }
+
+/* landing hero: the anidoodle loop (mid-century gouache), poster still under reduced motion */
+.hero { padding-top: 1rem; }
+.hero-art {
+  margin: 0 auto 1.1rem; max-width: 760px; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+  background: var(--leaf) url(/static/brand/hero-poster.jpg) center / cover no-repeat;
+  box-shadow: 0 0 0 4px var(--paper), 0 14px 30px -16px rgb(var(--shadow-rgb) / .6);
+}
+.hero-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero h1 { margin-top: .2rem; }

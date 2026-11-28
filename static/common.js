@@ -3,7 +3,7 @@ const ChitChat = (() => {
   const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true">
     <path d="M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z" fill="#ffffff" stroke="#3b2a20" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M16 44l-4 14 14-10" fill="#ffffff" stroke="#3b2a20" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M16 18h32M16 26h24M16 34h14" stroke="#13804b" stroke-width="3" stroke-linecap="round"/>
+    <path d="M16 18h32M16 26h24M16 34h14" stroke="#0b6670" stroke-width="3" stroke-linecap="round"/>
   </svg>`;
 
   async function api(path, opts = {}) {
@@ -33,10 +33,14 @@ const ChitChat = (() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.querySelectorAll("[data-logo]").forEach(el => {
       el.innerHTML = still ? LOGO
-        : `<video class="logo-video" src="/static/brand/chitchat-loop.mp4" autoplay muted loop playsinline
+        : `<video class="logo-video" src="/static/brand/chitchat-loop.mp4?v=r3" autoplay muted loop playsinline
              aria-hidden="true" disablepictureinpicture></video>`;
       const v = el.querySelector("video");
       if (v) v.addEventListener("error", () => (el.innerHTML = LOGO), { once: true });
+    });
+    document.querySelectorAll("video.hero-video").forEach(v => {
+      if (still) return;                      // reduced motion: the poster still stays
+      v.autoplay = true; v.play().catch(() => {});
     });
     const s = await status();
     const banner = document.getElementById("key-banner");
