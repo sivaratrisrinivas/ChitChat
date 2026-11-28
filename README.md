@@ -54,30 +54,61 @@ The header pill changes from **sample mode** to **live voice**, and the **Hold t
 
 ## Architecture
 
+```mermaid
+flowchart TB
+    subgraph phone["Waiter phone: /waiter"]
+        direction LR
+        talk["Hold to talk<br/>(MediaRecorder)"]
+        sample["Replay sample order<br/>(no key needed)"]
+        edit["Editable ticket<br/>tap-to-fix red lines"]
+        rb["Read back"]
+        confirm["Confirm & send"]
+        edit --> rb --> confirm
+    end
+
+    subgraph server["FastAPI, one Docker container"]
+        transcribe["POST /api/transcribe"]
+        parse["POST /api/parse"]
+        rules["Rule parser<br/>number words EN / HI / KN<br/>'nahi', 'illa' corrections<br/>fuzzy menu match"]
+        checks["Code checks, no LLM<br/>item must be in menu.json<br/>qty 1–20, prices from menu"]
+        readback["POST /api/readback<br/>no key: text for browser speech"]
+        orders["POST /api/orders<br/>PATCH /api/orders/{id}"]
+        db[("SQLite<br/>orders, order_items")]
+        ws["WS /ws/board"]
+    end
+
+    subgraph sarvam["Sarvam AI, only with SARVAM_API_KEY"]
+        stt["Dictate with menu vocabulary<br/>fallback: Saaras v4"]
+        llm["sarvam-105b<br/>JSON-schema parse"]
+        tts["Bulbul v4 TTS"]
+    end
+
+    subgraph kitchen["Kitchen board: /kitchen"]
+        cards["Live ticket cards<br/>Done / Undo"]
+    end
+
+    talk -- audio --> transcribe
+    transcribe -.-> stt
+    transcribe -- transcript --> parse
+    sample -- saved transcript --> parse
+    parse --> rules --> checks
+    parse -. words left over .-> llm -.-> checks
+    checks -- ticket --> edit
+    rb --> readback -.-> tts
+    confirm --> orders
+    orders --> db
+    orders --> ws -- live push --> cards
+    cards -- Done --> orders
+
+    classDef ai fill:#fff4d6,stroke:#e0a526,stroke-dasharray:4 3,color:#5a3a22
+    classDef code fill:#e3eedb,stroke:#2f6b2f,color:#1f4a1f
+    classDef ui fill:#fbf8f1,stroke:#5a3a22,color:#2a1d14
+    class stt,llm,tts ai
+    class transcribe,parse,rules,checks,readback,orders,db,ws code
+    class talk,sample,edit,rb,confirm,cards ui
 ```
- PHONE  /waiter                           SERVER  FastAPI, one container               LAPTOP  /kitchen
- ─────────────────                        ──────────────────────────────────           ────────────────
- hold to talk (MediaRecorder)
-   │ audio ─────────────────────────────▶ POST /api/transcribe
-   │                                        └─ Sarvam Dictate (menu as vocabulary)
-   │                                           fallback: Saaras v4 with menu keyterms
-   │ ◀──────────────────────── transcript ─┘
-   │ transcript ────────────────────────▶ POST /api/parse
-   │                                        1. rule parser: number words EN/HI/KN,
-   │                                           "nahi / illa / no" corrections, fuzzy menu match
-   │                                        2. if words are left over and a key is set:
-   │                                           Sarvam LLM (sarvam-105b, JSON schema);
-   │                                           keep the ticket with fewer unmatched lines
-   │                                        3. code checks (no LLM): item must exist in
-   │                                           menu.json, qty 1-20, prices and totals from menu
-   │ ◀────────────────────────── ticket ───┘
- edit / tap-to-fix red lines
-   │ ───────────────────────────────────▶ POST /api/readback
-   │ ◀──── audio (Sarvam Bulbul v4) or text for the browser's speechSynthesis
- Confirm & send
-   │ ───────────────────────────────────▶ POST /api/orders ─▶ SQLite ─▶ WS /ws/board ──▶ new card
-                                          PATCH /api/orders/{id} ◀──────────────────── Done
-```
+
+Solid arrows run with no key. Dashed arrows and yellow boxes are the Sarvam paths, used only when a key is set. If a Sarvam call fails, the app falls back to the rules ticket or to the browser's voice.
 
 - **Backend:** Python 3.11, FastAPI, Uvicorn, SQLite (standard library), `rapidfuzz` for menu matching, `httpx` for Sarvam calls.
 - **Frontend:** plain HTML, vanilla JS and one CSS file, served by FastAPI. No build step.
