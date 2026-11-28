@@ -22,7 +22,7 @@ MATCH_THRESHOLD = 82
 # An LLM-chosen item_id is kept if heard_as is at least this close to that item.
 CONFIRM_THRESHOLD = 60
 # Suggestions offered for an unmatched line must score at least this.
-SUGGEST_THRESHOLD = 45
+SUGGEST_THRESHOLD = 65
 
 
 def normalize(text: str) -> str:
@@ -101,7 +101,8 @@ class Menu:
         q = match_key(phrase)
         if not q:
             return []
-        hits = process.extract(q, self._alias_text, scorer=fuzz.WRatio, processor=None, limit=limit * 6)
+        # Plain ratio, not WRatio: WRatio's partial matching suggests "Tea" for "pav bhaji".
+        hits = process.extract(q, self._alias_text, scorer=fuzz.ratio, processor=None, limit=limit * 6)
         out: list[str] = []
         for _, score, idx in hits:
             item_id = self._alias_item[idx]

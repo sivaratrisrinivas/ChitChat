@@ -1,2 +1,117 @@
 # ChitChat
-Speak the order. Get the chit.
+
+**Speak the order. Get the chit.**
+
+A waiter at a South Indian darshini speaks a table's order in whatever mix of Kannada, Hindi and English comes naturally. The kitchen gets a clean, itemised ticket on a live board. This replaces the handwritten order slip and the English-only POS menu.
+
+> "Table 4, do masala dosa, ek filter coffee, nahi, do filter coffee, ek vada no chutney."
+>
+> → **Table 4** · Masala Dosa ×2 · Filter Coffee ×2 · Medu Vada ×1 (no chutney)
+
+Built for *India Runs on Voice* (Scaler x Wispr Flow), theme: Livelihoods and small business.
+
+<!-- Demo video: add the YouTube link here once it is uploaded. -->
+
+<p align="center">
+  <img src="docs/waiter-ticket.png" width="260" alt="Waiter screen: the spoken order as an editable ticket, with the 'nahi, do' correction noted">
+  <img src="docs/kitchen.png" width="560" alt="Kitchen board: live ticket cards with Done buttons">
+</p>
+
+## Quickstart
+
+You need Docker with Compose v2.24 or newer. No API key is needed.
+
+1. `git clone https://github.com/sivaratrisrinivas/ChitChat.git && cd ChitChat`
+2. `docker compose up --build`
+3. Open <http://localhost:8000>
+
+Without a key the app runs in **sample mode**. Open the Waiter screen, pick a sample order and press **Replay**. To see the order arrive live, open the Kitchen board in a second tab.
+
+## Live voice: add `SARVAM_API_KEY`
+
+Live voice uses [Sarvam AI](https://dashboard.sarvam.ai) for speech-to-text, AI-assisted parsing and readback. One key covers all three.
+
+```bash
+cp .env.example .env
+# edit .env:  SARVAM_API_KEY=your_key_here
+docker compose up --build
+```
+
+The header pill changes from **sample mode** to **live voice**, and the **Hold to talk** button turns on. The browser only allows the microphone on `localhost` or over `https`, so a phone on your Wi-Fi needs an https tunnel to reach the waiter screen.
+
+## Screens
+
+| Screen | For | What it does |
+|---|---|---|
+| `/` | anyone | Two lines about the product, links to both screens, and a **Key not set** banner when there's no key. |
+| `/waiter` | phone | Pick a table (1–12), **hold to talk**, and see the transcript and the parsed ticket. Change quantities, notes ("no onion", "parcel") or lines. Red lines are words that aren't on the menu: **tap one to pick the right item**. Then **Read back** and **Confirm & send**. There is also a **Replay sample order** dropdown. |
+| `/kitchen` | laptop or tablet | Live ticket cards over WebSocket, newest first, with table, time, items, quantities, notes and time since the order. A card turns amber after 10 minutes and red after 20, and a soft chime plays for each new ticket. **Done** clears a card, and **Undo** under **Recently done** brings it back. |
+
+<p align="center">
+  <img src="docs/waiter-unmatched.png" width="260" alt="Two red lines for words that aren't on the menu">
+  <img src="docs/picker.png" width="260" alt="Tap-to-fix picker: search and menu categories">
+</p>
+
+## Architecture
+
+```
+ PHONE  /waiter                           SERVER  FastAPI, one container               LAPTOP  /kitchen
+ ─────────────────                        ──────────────────────────────────           ────────────────
+ hold to talk (MediaRecorder)
+   │ audio ─────────────────────────────▶ POST /api/transcribe
+   │                                        └─ Sarvam Dictate (menu as vocabulary)
+   │                                           fallback: Saaras v4 with menu keyterms
+   │ ◀──────────────────────── transcript ─┘
+   │ transcript ────────────────────────▶ POST /api/parse
+   │                                        1. rule parser: number words EN/HI/KN,
+   │                                           "nahi / illa / no" corrections, fuzzy menu match
+   │                                        2. if words are left over and a key is set:
+   │                                           Sarvam LLM (sarvam-105b, JSON schema);
+   │                                           keep the ticket with fewer unmatched lines
+   │                                        3. code checks (no LLM): item must exist in
+   │                                           menu.json, qty 1-20, prices and totals from menu
+   │ ◀────────────────────────── ticket ───┘
+ edit / tap-to-fix red lines
+   │ ───────────────────────────────────▶ POST /api/readback
+   │ ◀──── audio (Sarvam Bulbul v4) or text for the browser's speechSynthesis
+ Confirm & send
+   │ ───────────────────────────────────▶ POST /api/orders ─▶ SQLite ─▶ WS /ws/board ──▶ new card
+                                          PATCH /api/orders/{id} ◀──────────────────── Done
+```
+
+- **Backend:** Python 3.11, FastAPI, Uvicorn, SQLite (standard library), `rapidfuzz` for menu matching, `httpx` for Sarvam calls.
+- **Frontend:** plain HTML, vanilla JS and one CSS file, served by FastAPI. No build step.
+- **Data:** `data/menu.json` (41 udupi items with `sounds_like` spellings in Latin, Kannada and Devanagari scripts), and SQLite tables `orders` and `order_items`.
+- **Swappable AI:** the LLM sits behind an `OrderParser` interface (`app/voice/llm.py`), and speech-to-text is one module (`app/voice/stt.py`). The rule parser and the menu checks need no AI at all.
+
+API: `POST /api/transcribe`, `POST /api/parse`, `POST /api/readback`, `POST /api/orders`, `PATCH /api/orders/{id}`, `GET /api/orders?status=open`, `WS /ws/board`, `GET /api/samples`, `POST /api/samples/{id}/replay`, `GET /api/menu`, `GET /api/status`.
+
+## What's real and what's sample data
+
+| Real | Sample |
+|---|---|
+| Rule parser, fuzzy menu matching, self-corrections, quantity checks | The menu and **all prices**: a typical Bengaluru udupi menu with made-up prices, not from a real restaurant |
+| Live speech-to-text, LLM parsing and Bulbul readback (with a key) | The 5 sample orders are **scripted** transcripts with no audio, labelled "scripted" in the app. They are placeholders until real recorded orders from a restaurant visit replace them. |
+| WebSocket board, SQLite storage, Done and Undo | The 3 tickets already on the board at first start are seeded from the samples |
+| Tap-to-fix picker and waiter edits (these always win over the parser) | |
+
+## Limits
+
+- One restaurant, no logins, no payments, no printer, no POS link. These are out of scope for this round.
+- The rule parser knows number words in English, Hindi and Kannada. Tamil and Telugu orders need a key (Sarvam speech-to-text, then the LLM assist), and they haven't been tested.
+- Each voice clip is capped at 28 seconds (Sarvam's limit for one request is 30 s).
+- Live voice needs the microphone, so it only works on `localhost` or over `https`.
+- Without a key, readback uses the browser's built-in voice, which varies by browser and OS.
+- Orders persist in a Docker volume (`chitchat-data`). Run `docker compose down -v` to start with an empty board.
+
+## How sample mode works
+
+Judges have no key, so the full flow runs without one:
+
+1. **Replay sample order** on `/waiter` loads a saved order from `data/samples/<id>/`: `transcript.txt`, the expected `ticket.json`, and `meta.json` (title, table, label). If an `audio.webm` or `audio.wav` file is present, it plays in the browser.
+2. The transcript goes through the same `POST /api/parse` as live voice. Without a key, that is the **rule-based parser** alone, so sample mode really parses each order. Nothing is pre-baked.
+3. From there it's the normal flow: edit or tap-to-fix, **Read back** (browser speech), **Confirm & send**, the card appears on `/kitchen`, then **Done**.
+
+The five samples cover a Hinglish self-correction ("nahi, do"), a Kannada-script order with notes ("no onion", "parcel"), romanised Kannada with the quantity after the item, an item swapped mid-sentence, and two items that aren't on the menu, to show tap-to-fix. To add a real recorded order, create a new folder in `data/samples/` with the same three files plus `audio.webm`.
+
+Tests: `pip install -r requirements.txt pytest && pytest` checks the rule parser against every sample's expected ticket.

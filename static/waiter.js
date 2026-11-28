@@ -12,6 +12,7 @@
     unmatched: [],    // {heard_as, qty, suggestions}
     corrections: [],
     parser: "",
+    readBack: false,  // has the current ticket been read back since the last edit?
   };
   let menu = { items: [] };
   let menuById = {};
@@ -54,7 +55,7 @@
           <div class="line-name">
             <strong>${esc(itemName(l.item_id))}</strong>
             ${l.heard_as && l.heard_as.toLowerCase() !== itemName(l.item_id).toLowerCase()
-              ? `<span class="heard">heard “${esc(l.heard_as)}”</span>` : ""}
+              ? `<span class="heard">heard “${esc(l.heard_as)}”${l.fixed ? ` <span class="fixed">fixed by waiter</span>` : ""}</span>` : ""}
           </div>
           <span class="mono line-total">₹${price(l.item_id) * l.qty}</span>
           <button type="button" class="x" data-act="remove" aria-label="Remove ${esc(itemName(l.item_id))}">✕</button>
@@ -67,17 +68,20 @@
       </li>`;
     }).join("");
 
-    $("unmatched").innerHTML = state.unmatched.map((u, i) => `
+    $("unmatched").innerHTML = state.unmatched.map((u, i) => {
+      const guess = (u.suggestions || []).find(id => menuById[id]);
+      return `
       <li class="line unmatched" data-u="${i}">
         <div class="line-main">
           <span class="mono qty-static">×${u.qty}</span>
-          <div class="line-name">
+          <button type="button" class="line-name fix" data-act="fix" aria-haspopup="dialog">
             <strong>“${esc(u.heard_as)}”</strong>
-            <span class="heard">not on the menu. Tap to pick the right item</span>
-          </div>
-          <button type="button" class="x" data-act="drop" aria-label="Remove">✕</button>
+            <span class="heard">Not on the menu. Tap to pick the item${guess ? ` (maybe ${esc(itemName(guess))}?)` : ""}</span>
+          </button>
+          <button type="button" class="x" data-act="drop" aria-label="Remove “${esc(u.heard_as)}”">✕</button>
         </div>
-      </li>`).join("");
+      </li>`;
+    }).join("");
 
     $("corrections").innerHTML = state.corrections.map(c => `<li>↺ ${esc(c)}</li>`).join("");
     $("total").textContent = `₹${total()}`;
@@ -96,12 +100,14 @@
     if (act === "remove") state.lines.splice(Number(li.dataset.i), 1);
     if (act === "unmod") l.modifiers.splice(Number(btn.dataset.j), 1);
     if (act === "inc" || act === "dec") delete l.flag;
+    state.readBack = false;
     renderTicket();
   });
   $("lines").addEventListener("change", e => {
     if (e.target.dataset.act !== "mod" || !e.target.value) return;
     const l = state.lines[Number(e.target.closest("[data-i]").dataset.i)];
     l.modifiers.push(e.target.value);
+    state.readBack = false;
     renderTicket();
   });
   $("unmatched").addEventListener("click", e => {
@@ -109,8 +115,9 @@
     if (!li) return;
     const i = Number(li.dataset.u);
     if (e.target.closest("[data-act=drop]")) { state.unmatched.splice(i, 1); renderTicket(); return; }
-    if (window.ChitChatPicker) window.ChitChatPicker.open(i);
+    window.ChitChatPicker.open(i);
   });
+  $("add-item").addEventListener("click", () => window.ChitChatPicker.open(null));
 
   function renderActions() {
     const has = state.lines.length > 0;
@@ -119,10 +126,13 @@
     if (!state.table) hint = "Pick a table first.";
     else if (state.unmatched.length) hint = `Fix or remove ${state.unmatched.length} red line${state.unmatched.length > 1 ? "s" : ""} before sending.`;
     else if (state.lines.some(l => l.flag)) hint = "Check the flagged quantity.";
-    $("action-hint").textContent = hint;
+    const nudge = !hint && has && !state.readBack ? "Read it back to the table, then send." : "";
+    $("action-hint").textContent = hint || nudge;
     $("action-hint").className = "small center" + (hint ? " warn" : "");
     $("confirm").disabled = !has || !!hint;
-    $("readback").disabled = !has;
+    $("confirm").classList.toggle("ready", !hint && has && state.readBack);
+    if (!readingBack) $("readback").disabled = !has;
+    if (!state.readBack) $("readback-text").hidden = true;
   }
 
   // ---------------------------------------------------------------- parse
@@ -146,11 +156,12 @@
       state.corrections = t.corrections;
       state.language = t.language;
       state.parser = t.parser;
+      state.readBack = false;
       renderTables();
       renderTicket();
     } catch (e) {
-      toast("Couldn't read that order. Try again.", true);
-      state.lines = [];
+      toast("Couldn't read that order. Speak again, or add items by hand.", true);
+      Object.assign(state, { lines: [], unmatched: [], corrections: [], parser: "" });
       renderTicket();
     }
   }
@@ -169,7 +180,10 @@
   $("replay").addEventListener("click", async () => {
     const id = $("sample").value;
     if (!id) { toast("Choose a sample first."); return; }
-    const s = await api(`/api/samples/${encodeURIComponent(id)}/replay`, { method: "POST" });
+    let s;
+    try { s = await api(`/api/samples/${encodeURIComponent(id)}/replay`, { method: "POST" }); }
+    catch { toast("Couldn't load that sample.", true); return; }
+    hideSent();
     if (s.table) state.table = s.table;
     renderTables();
     const audio = $("sample-audio");
@@ -181,7 +195,7 @@
 
   // ---------------------------------------------------------------- readback
   function speakInBrowser(text, lang) {
-    if (!("speechSynthesis" in window)) { toast(text); return; }
+    if (!("speechSynthesis" in window)) return Promise.resolve();
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang || "en-IN";
@@ -189,26 +203,41 @@
                   speechSynthesis.getVoices().find(v => v.lang.startsWith("en"));
     if (voice) u.voice = voice;
     u.rate = 0.95;
-    speechSynthesis.speak(u);
+    return new Promise(done => {
+      u.onend = u.onerror = done;
+      setTimeout(done, 15000);           // some browsers never fire onend
+      speechSynthesis.speak(u);
+    });
+  }
+
+  let readingBack = false;
+  function showReadback(text) {
+    $("readback-text").textContent = `“${text}”`;
+    $("readback-text").hidden = false;
   }
 
   $("readback").addEventListener("click", async () => {
     const order = { table: state.table, items: state.lines, language: state.language };
+    readingBack = true;
     $("readback").disabled = true;
+    $("readback").textContent = "Reading…";
     try {
       const r = await api("/api/readback", { method: "POST", body: { order } });
+      state.readBack = true;
       if (r instanceof Blob) {
-        toast("Reading back…");
+        showReadback(decodeURIComponent(r.headers.get("X-Readback-Text") || ""));
         const audio = new Audio(URL.createObjectURL(r));
-        await audio.play();
+        await new Promise(done => { audio.onended = audio.onerror = done; audio.play().catch(done); });
       } else {
-        speakInBrowser(r.text, r.lang);
-        toast(`Reading back: ${r.text}`);
+        showReadback(r.text);
+        await speakInBrowser(r.text, r.lang);
       }
     } catch (e) {
-      toast("Readback failed.", true);
+      toast("Readback failed. Read the ticket aloud instead.", true);
     } finally {
-      $("readback").disabled = false;
+      readingBack = false;
+      $("readback").textContent = "Read back";
+      renderActions();
     }
   });
 
@@ -221,16 +250,32 @@
         body: { table: state.table, items: state.lines, transcript: state.transcript,
                 language: state.language, source: state.source },
       });
-      toast(`Sent to kitchen: Table ${order.table}, order #${order.id}`);
       reset();
+      showSent(order);
     } catch (e) {
       toast((e.data && e.data.detail) || "Couldn't send. Try again.", true);
       renderActions();
     }
   });
 
+  function showSent(order) {
+    $("sent-title").textContent = `Table ${order.table} · order #${order.id}`;
+    $("sent-lines").textContent = order.items.map(i =>
+      `${i.name || itemName(i.item_id)} ×${i.qty}${i.modifiers.length ? ` (${i.modifiers.join(", ")})` : ""}`).join(" · ");
+    $("sent").hidden = false;
+    $("sent").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function hideSent() { $("sent").hidden = true; }
+  $("next-order").addEventListener("click", () => {
+    hideSent();
+    state.table = null;
+    renderTables();
+    renderActions();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
   function reset() {
-    Object.assign(state, { transcript: "", lines: [], unmatched: [], corrections: [], parser: "", language: "" });
+    Object.assign(state, { transcript: "", lines: [], unmatched: [], corrections: [], parser: "", language: "", readBack: false });
     $("transcript-panel").hidden = true;
     $("sample-audio").hidden = true;
     $("sample").value = "";
@@ -264,6 +309,6 @@
   }
 
   // Exposed for the voice (slice 3) and picker (slice 4) modules.
-  window.ChitChatWaiter = { state, renderTicket, showTranscript, parseTranscript, toast, menu: () => menu, menuById: () => menuById, keySet: () => keySet };
+  window.ChitChatWaiter = { state, renderTicket, hideSent, showTranscript, parseTranscript, toast, menu: () => menu, menuById: () => menuById, keySet: () => keySet };
   init();
 })();

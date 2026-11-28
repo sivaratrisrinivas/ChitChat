@@ -56,22 +56,48 @@
     </div>
     <ul id="lines" class="lines"></ul>
     <ul id="unmatched" class="lines"></ul>
+    <button id="add-item" class="add-item" type="button">+ Add an item</button>
     <ul id="corrections" class="notes"></ul>
     <div class="perf"></div>
     <div class="total-row"><span>Total</span><strong id="total" class="mono">₹0</strong></div>
   </section>
 
+  <section id="sent" class="chit sent" hidden aria-live="polite">
+    <div class="stamp" aria-hidden="true">SENT</div>
+    <h2 id="sent-title">Sent</h2>
+    <p id="sent-lines" class="small"></p>
+    <div class="row">
+      <button id="next-order" class="btn" type="button">Next order</button>
+      <a class="btn secondary" href="/kitchen" target="_blank" rel="noopener">Open kitchen board</a>
+    </div>
+  </section>
+
   <div class="actions" id="actions" hidden>
+    <p id="readback-text" class="readback-text small" hidden></p>
     <p id="action-hint" class="small center"></p>
     <div class="row">
       <button id="readback" class="btn secondary" type="button">Read back</button>
       <button id="confirm" class="btn" type="button">Confirm &amp; send</button>
     </div>
   </div>
+  <dialog id="picker" class="picker" aria-labelledby="picker-title">
+    <div class="picker-head">
+      <p id="picker-title">Pick an item</p>
+      <button type="button" class="x" data-close aria-label="Close">✕</button>
+    </div>
+    <div id="picker-suggest" hidden>
+      <p class="picker-label">Did you mean</p>
+      <ul id="picker-suggest-list" class="pick-list suggest"></ul>
+    </div>
+    <input id="picker-search" type="search" placeholder="Search: dosa, coffee, kesari…" autocomplete="off" aria-label="Search the menu">
+    <div id="picker-cats" class="cats" role="group" aria-label="Menu category"></div>
+    <ul id="picker-list" class="pick-list"></ul>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </main>
 <script src="/static/common.js"></script>
 <script src="/static/waiter.js"></script>
 <script src="/static/voice.js"></script>
+<script src="/static/picker.js"></script>
 </body>
 </html>

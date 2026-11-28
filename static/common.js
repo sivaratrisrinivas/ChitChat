@@ -15,6 +15,7 @@ const ChitChat = (() => {
     });
     const isJson = (res.headers.get("content-type") || "").includes("application/json");
     const data = isJson ? await res.json() : await res.blob();
+    if (data instanceof Blob) data.headers = res.headers;   // e.g. X-Readback-Text on audio
     if (!res.ok) { const err = new Error((data && data.error) || res.statusText); err.data = data; err.status = res.status; throw err; }
     return data;
   }

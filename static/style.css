@@ -249,3 +249,53 @@ select {
 .logo-video { display: block; object-fit: cover; border-radius: 22%; pointer-events: none; }
 .brand .logo-video { width: 32px; height: 32px; }
 .hero .logo-video { width: 120px; height: 120px; margin: 0 auto; box-shadow: 0 8px 20px -10px rgba(60,40,20,.5); }
+
+/* ---------- slice 4: tap-to-fix picker, readback, sent ---------- */
+.line.unmatched .fix { border: 0; background: none; text-align: left; padding: 0; color: inherit; cursor: pointer; }
+.line.unmatched .fix:focus-visible { outline: 2px solid var(--chili); outline-offset: 3px; border-radius: 4px; }
+.fixed { display: inline-block; margin-left: .3rem; padding: 0 .4rem; border-radius: 99px; background: var(--leaf-soft); color: var(--leaf-dark); font-weight: 700; font-size: .7rem; }
+.add-item { display: block; width: 100%; margin: .6rem 0 0; padding: .5rem; border: 2px dashed var(--paper-edge); border-radius: 8px; background: none; color: var(--leaf-dark); font-weight: 700; }
+.add-item:hover { border-color: var(--leaf); }
+
+.picker {
+  border: 0; padding: 0; margin: auto auto 0; width: min(100vw, 560px); max-width: 100vw;
+  max-height: 85vh; border-radius: 16px 16px 0 0; background: var(--paper); color: var(--ink);
+  display: none; flex-direction: column;
+}
+.picker[open] { display: flex; animation: sheet-up .2s ease-out; }
+.picker::backdrop { background: rgba(42,29,20,.45); }
+@keyframes sheet-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (min-width: 700px) { .picker { margin: auto; border-radius: 16px; max-height: 80vh; } }
+.picker-head { display: flex; align-items: flex-start; gap: .5rem; padding: 1rem 1rem .4rem; }
+.picker-head p { flex: 1; margin: 0; font-size: 1.05rem; }
+.picker-head strong { color: var(--chili); }
+.picker-label { margin: .2rem 1rem .3rem; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--coffee-soft); }
+.picker input[type=search] { margin: .4rem 1rem; padding: .6rem .7rem; font: inherit; border: 2px solid var(--paper-edge); border-radius: var(--radius); background: #fff; }
+.picker input[type=search]:focus { outline: none; border-color: var(--leaf); }
+.cats { display: flex; gap: .35rem; overflow-x: auto; padding: .2rem 1rem .5rem; scrollbar-width: none; }
+.cat { flex: none; border: 2px solid var(--paper-edge); background: #fff; color: var(--coffee); border-radius: 99px; padding: .2rem .7rem; font-size: .85rem; font-weight: 600; }
+.cat.on { background: var(--coffee); border-color: var(--coffee); color: var(--paper); }
+.pick-list { list-style: none; margin: 0; padding: 0 1rem 1rem; overflow-y: auto; }
+#picker-list { flex: 1; min-height: 8rem; }
+.pick-list.suggest { padding-bottom: .3rem; overflow: visible; }
+.pick { display: flex; justify-content: space-between; width: 100%; padding: .7rem .5rem; border: 0; border-bottom: 1px dashed var(--paper-edge); background: none; color: var(--ink); text-align: left; }
+.pick:hover, .pick:focus-visible { background: var(--leaf-soft); outline: none; }
+.suggest .pick { background: var(--leaf-soft); border: 0; border-radius: 8px; margin-bottom: .3rem; font-weight: 700; }
+.suggest .pick:hover { background: #d3e5c7; }
+
+.readback-text { max-width: 488px; margin: 0 auto .45rem !important; padding: .35rem .6rem; border-radius: 6px; background: var(--leaf-soft); color: var(--leaf-dark); font-family: var(--mono); }
+#confirm.ready { box-shadow: 0 0 0 3px var(--leaf-soft); }
+
+.sent { position: relative; text-align: center; overflow: hidden; }
+.sent h2 { margin-top: .3rem; color: var(--leaf-dark); }
+.sent p { color: var(--coffee); margin: .2rem 0 1rem; }
+.stamp {
+  display: inline-block; padding: .1rem .7rem; border: 3px solid var(--leaf); border-radius: 6px;
+  color: var(--leaf); font-weight: 900; letter-spacing: .2em; transform: rotate(-6deg);
+  animation: stamp .35s cubic-bezier(.2,1.6,.4,1);
+}
+@keyframes stamp { from { transform: rotate(-6deg) scale(1.8); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .stamp, .picker[open], .card.pop { animation: none; } }
+.picker > * { flex-shrink: 0; }
+.picker > #picker-list { flex-shrink: 1; }
+.cat { line-height: 1.4; white-space: nowrap; }
