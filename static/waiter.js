@@ -301,7 +301,7 @@
     if (still()) return;
     const tk = $("ticket");
     tk.classList.add("tearing");
-    await wait(420);
+    await wait(260);
     tk.hidden = true;                  // hide first, so the entrance animation can't replay
     tk.classList.remove("tearing");
   }

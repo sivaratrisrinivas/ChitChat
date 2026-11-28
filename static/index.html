@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b5a63">
 <title>ChitChat · Speak the order. Get the chit.</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z' fill='%23fbf8f1' stroke='%233b2a20' stroke-width='3'/><path d='M16 18h32M16 26h24' stroke='%230b6670' stroke-width='4'/></svg>">
-<link rel="stylesheet" href="/static/style.css?v=r5">
+<link rel="stylesheet" href="/static/style.css?v=r7">
 </head>
 <body>
 <header class="topbar">
@@ -23,9 +23,13 @@
 <main>
   <section class="hero">
     <figure class="hero-art">
-      <video class="hero-video" src="/static/brand/hero-loop.mp4?v=r5" poster="/static/brand/hero-poster.jpg?v=r5"
+      <video class="hero-video" src="/static/brand/hero-loop.mp4?v=r7" poster="/static/brand/hero-poster.jpg?v=r7"
         muted loop playsinline preload="metadata" disablepictureinpicture
         aria-label="A waiter speaks an order; the words become a paper chit that rides a wire to the kitchen"></video>
+      <button type="button" class="hero-toggle" aria-label="Play the animation" data-state="paused">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+      </button>
     </figure>
     <h1>ChitChat</h1>
     <p class="tagline">Speak the order. Get the chit.</p>
@@ -44,7 +48,7 @@
     </a>
   </section>
 </main>
-<script src="/static/common.js?v=r5"></script>
+<script src="/static/common.js?v=r7"></script>
 <script>ChitChat.initChrome();</script>
 </body>
 </html>

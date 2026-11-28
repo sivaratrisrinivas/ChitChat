@@ -343,7 +343,6 @@ button, .btn, .chip, .cat, .table-btn {
 :root {
   /* a gentle spring (≈ bounce 0.2): for things that land or get picked */
   --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.103 28.1%, 1.073 32.4%, 1.019 38.9%, 0.998 42.2%, 0.988 45.4%, 0.993 53.5%, 1.001 63.9%, 1);
-  --throw: cubic-bezier(0.55, -0.35, 0.75, 0);   /* small tug back, then away */
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .topbar { border-bottom: 1px solid var(--paper-edge); }
@@ -367,8 +366,6 @@ button, .btn, .chip, .cat, .table-btn {
 
 /* ---- waiter: one step at a time ---- */
 .table-pick { margin: .6rem 0 1.2rem; }
-.step { margin: 0 0 .6rem; font-weight: 800; font-size: 1.15rem; transition: color 200ms ease; }
-.step.done { color: var(--coffee-soft); }
 .table-btn { background: var(--paper); border-color: transparent; box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / .12); }
 .table-btn.on { animation: pick 420ms var(--spring); }
 @keyframes pick { from { transform: scale(0.86); } }
@@ -408,7 +405,7 @@ button, .btn, .chip, .cat, .table-btn {
 @keyframes word-in { from { opacity: 0; transform: translateY(4px); filter: blur(3px); } }
 
 .ticket h2 { font-size: 1.3rem; }
-.ticket:not([hidden]), .sent:not([hidden]) { animation: chit-in 380ms var(--ease-drawer); }
+.ticket:not([hidden]), .sent:not([hidden]) { animation: chit-in 260ms var(--ease-out); }
 @keyframes chit-in { from { opacity: 0; transform: translateY(18px); } }
 #ticket.fresh .lines > li, #ticket.fresh .notes > li {
   animation: line-in 320ms var(--ease-out) both;
@@ -420,7 +417,7 @@ button, .btn, .chip, .cat, .table-btn {
 }
 @keyframes line-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes nudge { 25% { transform: translateX(-4px); } 60% { transform: translateX(3px); } }
-#ticket.tearing { animation: tear 420ms var(--throw) forwards; transform-origin: 30% 100%; }
+#ticket.tearing { animation: tear 260ms var(--ease-out) forwards; transform-origin: 30% 100%; }
 @keyframes tear { to { transform: translateY(-115vh) rotate(-7deg); } }
 
 .actions:not([hidden]) { animation: bar-up 320ms var(--ease-drawer); }
@@ -475,12 +472,10 @@ button, .btn, .chip, .cat, .table-btn {
 }
 .brand,
 h1, h2,
-.step, .talk-btn,
+.talk-btn,
 .stamp { font-family: var(--display); }
 .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: .02em; }
 h1, .board-head h1, .sent h2 { color: var(--head-ink); }
-.step { font-size: 1.3rem; font-weight: 700; }
-.step.done { color: var(--coffee-soft); }
 
 /* painted header + hanging toran of marigolds and mango leaves */
 .topbar { position: relative; z-index: 6; border-bottom: 0; }
@@ -549,8 +544,14 @@ main { padding-top: 1.6rem; }
 .actions .row { gap: .6rem; }
 .readback-btn { flex: 0 0 3.4rem !important; padding: 0; height: 3.4rem; border-radius: 50%; }
 .readback-btn svg { width: 1.4rem; height: 1.4rem; }
-.readback-btn.speaking { color: var(--leaf); border-color: var(--leaf); animation: speak 900ms ease-in-out infinite; }
-@keyframes speak { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--leaf) 20%, transparent); } }
+.readback-btn { position: relative; }
+.readback-btn::after {
+  content: ""; position: absolute; inset: -2px; border-radius: 50%; pointer-events: none;
+  border: 6px solid color-mix(in srgb, var(--leaf) 22%, transparent); opacity: 0; transform: scale(0.9);
+}
+.readback-btn.speaking { color: var(--leaf); border-color: var(--leaf); }
+.readback-btn.speaking::after { animation: speak 900ms ease-in-out infinite; }
+@keyframes speak { 50% { opacity: 1; transform: scale(1.12); } }
 .send-btn { height: 3.4rem; font-size: 1.1rem; }
 
 /* kitchen: read from across the room, tap anywhere on a card */
@@ -566,4 +567,34 @@ main { padding-top: 1.6rem; }
 .card-items em { font-size: 1.05rem; }
 .done-btn { margin-top: .2rem; }
 @media (hover: hover) and (pointer: fine) { .card:hover { box-shadow: 0 0 0 3px var(--leaf-soft), 0 6px 14px -8px rgb(var(--shadow-rgb) / .35); } }
-@media (prefers-reduced-motion: reduce) { .readback-btn.speaking { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .readback-btn.speaking::after { animation: none; opacity: 1; transform: none; } }
+
+/* hero play/pause: a big Play on the poster, a small Pause in the corner while it runs */
+.hero-art { position: relative; }
+.hero-toggle {
+  position: absolute; z-index: 1; display: grid; place-items: center; border: 0; border-radius: 50%;
+  color: var(--ink); background: rgb(255 252 243 / .92); box-shadow: 0 6px 18px -8px rgb(0 0 0 / .5);
+  transition: transform 160ms var(--ease-out), opacity 200ms ease;
+}
+.hero-toggle svg { width: 55%; height: 55%; }
+.hero-toggle[data-state="paused"] { left: 50%; top: 50%; width: 4.2rem; height: 4.2rem; translate: -50% -50%; }
+.hero-toggle[data-state="paused"] .i-pause, .hero-toggle[data-state="playing"] .i-play { display: none; }
+.hero-toggle[data-state="playing"] { right: .6rem; bottom: .6rem; width: 2.2rem; height: 2.2rem; opacity: .7; }
+.hero-toggle:active { transform: scale(0.94); }
+.hero-toggle:focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .hero-toggle:hover { opacity: 1; } }
+
+/* Kitchen card is the Done target: answer the finger on press (motion audit #3, #6). */
+.card { transition: opacity 180ms var(--ease-out), transform 160ms var(--ease-out), border-top-color 600ms ease, box-shadow 160ms ease; }
+.card:active:not(.leaving) { transform: scale(0.98); }
+
+/* Reduced motion = gentle, not none: entrances keep a short fade, nothing moves (motion audit #4). */
+@media (prefers-reduced-motion: reduce) {
+  .ticket:not([hidden]), .sent:not([hidden]), #ticket.fresh .lines > li, #ticket.fresh .notes > li,
+  .card.pop, .hero > *, .screens > *, .transcript .w, .actions:not([hidden]), .picker[open],
+  .table-fix, .readback-text:not([hidden]), .sample-row .row {
+    animation: soft-in 160ms ease both !important; animation-delay: 0ms !important;
+  }
+  .card:active:not(.leaving) { transform: none; }
+}
+@keyframes soft-in { from { opacity: 0; } }
