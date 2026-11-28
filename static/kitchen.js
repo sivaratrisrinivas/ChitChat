@@ -5,13 +5,14 @@
   const open = new Map();   // id -> order
   let done = [];            // recent done orders, newest first
   let ws, retry = 0, pingTimer;
+  const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function minutesSince(iso) {
     return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
   }
   function ago(iso) {
     const m = minutesSince(iso);
-    return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`;
+    return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)}h ${m % 60}m ago`;
   }
   function clock(iso) {
     return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -25,9 +26,8 @@
     return `<article class="chit card age-${age(o.created_at)}${isNew ? " pop" : ""}" data-id="${o.id}">
       <header>
         <h2>Table ${o.table}</h2>
-        <span class="tag ${o.source === "sample" ? "tag-scripted" : "tag-live"}">${o.source}</span>
+        <span class="meta mono"><span class="ago" data-ts="${o.created_at}" title="#${o.id} · ${clock(o.created_at)}">${ago(o.created_at)}</span></span>
       </header>
-      <p class="meta mono">#${o.id} · ${clock(o.created_at)} · <span class="ago" data-ts="${o.created_at}">${ago(o.created_at)}</span></p>
       <ul class="card-items">
         ${o.items.map(i => `<li><span class="mono q">${i.qty}×</span> <span>${esc(i.name)}${
           i.modifiers.length ? `<em>${i.modifiers.map(esc).join(", ")}</em>` : ""}</span></li>`).join("")}
@@ -38,9 +38,20 @@
 
   function render(newId) {
     const orders = [...open.values()].sort((a, b) => b.id - a.id);
+    // FLIP: remember where each card was, re-render, then glide the survivors to their new spots.
+    const before = new Map();
+    if (!still()) document.querySelectorAll("#board .card").forEach(c => before.set(c.dataset.id, c.getBoundingClientRect()));
     $("board").innerHTML = orders.map(o => card(o, o.id === newId)).join("");
+    before.size && document.querySelectorAll("#board .card").forEach(c => {
+      const r0 = before.get(c.dataset.id);
+      if (!r0) return;
+      const r1 = c.getBoundingClientRect();
+      const dx = r0.left - r1.left, dy = r0.top - r1.top;
+      if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+        { duration: 360, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
+    });
     $("empty").hidden = orders.length > 0;
-    $("open-count").textContent = `${orders.length} open`;
+    $("open-count").textContent = orders.length ? `${orders.length} open` : "All clear";
     $("done-count").textContent = done.length;
     $("done-list").innerHTML = done.map(o => `<li>
       <span><strong>Table ${o.table}</strong> · #${o.id} · ${o.items.map(i => `${i.qty}× ${esc(i.name)}`).join(", ")}</span>
@@ -70,7 +81,7 @@
     ws = new WebSocket(`${proto}://${location.host}/ws/board`);
     ws.onopen = () => {
       retry = 0;
-      $("conn").textContent = "live"; $("conn").className = "conn on";
+      $("conn").innerHTML = `<span class="sr">live</span>`; $("conn").className = "conn on";
       clearInterval(pingTimer);
       pingTimer = setInterval(() => ws.readyState === 1 && ws.send("ping"), 25000);
     };

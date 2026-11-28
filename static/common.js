@@ -1,9 +1,9 @@
 // Shared helpers for every ChitChat page.
 const ChitChat = (() => {
   const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <path d="M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z" fill="#fbf8f1" stroke="#5a3a22" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M16 44l-4 14 14-10" fill="#fbf8f1" stroke="#5a3a22" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M16 18h32M16 26h24M16 34h14" stroke="#2f6b2f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z" fill="#ffffff" stroke="#3b2a20" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M16 44l-4 14 14-10" fill="#ffffff" stroke="#3b2a20" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M16 18h32M16 26h24M16 34h14" stroke="#13804b" stroke-width="3" stroke-linecap="round"/>
   </svg>`;
 
   async function api(path, opts = {}) {
@@ -41,7 +41,6 @@ const ChitChat = (() => {
     const s = await status();
     const banner = document.getElementById("key-banner");
     if (banner && !s.key_set) banner.classList.add("show");
-    document.querySelectorAll("[data-mode]").forEach(el => (el.textContent = s.key_set ? "live voice" : "sample mode"));
     return s;
   }
 

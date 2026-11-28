@@ -3,57 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f6b2f">
+<meta name="theme-color" content="#ffffff">
 <title>ChitChat · Waiter</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z' fill='%23fbf8f1' stroke='%235a3a22' stroke-width='3'/><path d='M16 18h32M16 26h24' stroke='%232f6b2f' stroke-width='4'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z' fill='%23fbf8f1' stroke='%233b2a20' stroke-width='3'/><path d='M16 18h32M16 26h24' stroke='%2313804b' stroke-width='4'/></svg>">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="/"><span data-logo></span>ChitChat</a>
-  <span class="mode-pill" data-mode>…</span>
   <span class="spacer"></span>
   <nav>
     <a href="/waiter" aria-current="page">Waiter</a>
     <a href="/kitchen">Kitchen</a>
   </nav>
 </header>
-<div id="key-banner" class="key-banner" role="status">
-  <strong>Key not set.</strong> Live voice needs <code>SARVAM_API_KEY</code> in <code>.env</code>.
-  Sample mode works without it: replay a sample order on the Waiter screen.
-</div>
 <main class="narrow waiter">
-  <section class="panel">
-    <div class="panel-head"><h2>Table</h2><span class="muted small" id="table-label">Pick one</span></div>
+  <section class="table-pick">
+    <p class="step" id="table-label">Which table?</p>
     <div class="tables" id="tables" role="radiogroup" aria-label="Table number"></div>
   </section>
 
-  <section class="panel talk">
+  <section class="talk">
     <button id="talk" class="talk-btn" type="button" disabled aria-describedby="talk-hint">
+      <span class="level" aria-hidden="true"></span>
       <span class="mic" aria-hidden="true"></span>
       <span id="talk-label">Hold to talk</span>
     </button>
     <p id="talk-hint" class="muted small center">Checking voice…</p>
-    <div class="sample-row">
-      <label for="sample" class="small">Replay sample order</label>
+    <details class="sample-row" id="sample-row">
+      <summary>Replay a sample order</summary>
       <div class="row">
-        <select id="sample"><option value="">Loading samples…</option></select>
+        <select id="sample" aria-label="Sample order"><option value="">Loading samples…</option></select>
         <button id="replay" class="btn secondary small" type="button">Replay</button>
       </div>
-    </div>
+    </details>
   </section>
 
-  <section class="panel" id="transcript-panel" hidden>
-    <div class="panel-head"><h2>Heard</h2><span class="tag" id="source-tag"></span></div>
+  <section class="heard-line" id="transcript-panel" hidden aria-label="What was heard">
     <audio id="sample-audio" controls hidden></audio>
-    <p id="transcript" class="transcript mono"></p>
+    <p id="transcript" class="transcript"></p>
+    <span class="tag tag-scripted" id="source-tag" hidden>scripted</span>
   </section>
 
   <section id="ticket" class="chit ticket" hidden aria-live="polite">
-    <div class="ticket-head">
-      <h2 id="ticket-title">Table –</h2>
-      <span class="muted small" id="ticket-parser"></span>
-    </div>
+    <h2 id="ticket-title">Table –</h2>
     <ul id="lines" class="lines"></ul>
     <ul id="unmatched" class="lines"></ul>
     <button id="add-item" class="add-item" type="button">+ Add an item</button>
@@ -66,10 +59,7 @@
     <div class="stamp" aria-hidden="true">SENT</div>
     <h2 id="sent-title">Sent</h2>
     <p id="sent-lines" class="small"></p>
-    <div class="row">
-      <button id="next-order" class="btn" type="button">Next order</button>
-      <a class="btn secondary" href="/kitchen" target="_blank" rel="noopener">Open kitchen board</a>
-    </div>
+    <button id="next-order" class="btn block" type="button">Next order</button>
   </section>
 
   <div class="actions" id="actions" hidden>

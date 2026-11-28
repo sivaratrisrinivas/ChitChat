@@ -3,34 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f6b2f">
+<meta name="theme-color" content="#ffffff">
 <title>ChitChat · Kitchen</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z' fill='%23fbf8f1' stroke='%235a3a22' stroke-width='3'/><path d='M16 18h32M16 26h24' stroke='%232f6b2f' stroke-width='4'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z' fill='%23fbf8f1' stroke='%233b2a20' stroke-width='3'/><path d='M16 18h32M16 26h24' stroke='%2313804b' stroke-width='4'/></svg>">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="/"><span data-logo></span>ChitChat</a>
-  <span class="mode-pill" data-mode>…</span>
   <span class="spacer"></span>
   <nav>
     <a href="/waiter">Waiter</a>
     <a href="/kitchen" aria-current="page">Kitchen</a>
   </nav>
 </header>
-<div id="key-banner" class="key-banner" role="status">
-  <strong>Key not set.</strong> Live voice needs <code>SARVAM_API_KEY</code> in <code>.env</code>.
-  Sample mode works without it: replay a sample order on the Waiter screen.
-</div>
 <main class="board-wrap">
   <div class="board-head">
-    <h1>Kitchen board</h1>
-    <span class="muted" id="open-count">–</span>
-    <span class="spacer"></span>
-    <span id="conn" class="conn" title="Live connection">connecting…</span>
+    <h1 id="open-count">Kitchen</h1>
+    <span id="conn" class="conn" role="status" title="Live connection"><span class="sr">connecting</span></span>
   </div>
   <section id="board" class="board" aria-live="polite"></section>
-  <div id="empty" class="empty" hidden>No open tickets. New orders appear here the moment the waiter sends them.</div>
+  <div id="empty" class="empty" hidden>
+    <video class="empty-art" src="/static/brand/tumbler-loop.webm" autoplay muted loop playsinline aria-hidden="true" disablepictureinpicture onerror="this.remove()"></video>
+    <p>All caught up. New orders land here the moment they're sent.</p>
+  </div>
   <details class="done-strip" id="done-strip">
     <summary>Recently done (<span id="done-count">0</span>)</summary>
     <ul id="done-list"></ul>

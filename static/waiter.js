@@ -17,13 +17,16 @@
   let menu = { items: [] };
   let menuById = {};
   let keySet = false;
+  const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // ---------------------------------------------------------------- tables
   function renderTables() {
     $("tables").innerHTML = Array.from({ length: 12 }, (_, i) => i + 1).map(n =>
       `<button type="button" role="radio" aria-checked="${state.table === n}" data-table="${n}"
         class="table-btn${state.table === n ? " on" : ""}">${n}</button>`).join("");
-    $("table-label").textContent = state.table ? `Table ${state.table}` : "Pick one";
+    $("table-label").textContent = state.table ? `Table ${state.table}` : "Which table?";
+    $("table-label").classList.toggle("done", !!state.table);
     $("ticket-title").textContent = state.table ? `Table ${state.table}` : "Table –";
   }
   $("tables").addEventListener("click", e => {
@@ -45,7 +48,7 @@
     $("lines").innerHTML = state.lines.map((l, i) => {
       const item = menuById[l.item_id] || { modifiers: [] };
       const unused = item.modifiers.filter(m => !l.modifiers.includes(m));
-      return `<li class="line${l.flag ? " flagged" : ""}" data-i="${i}">
+      return `<li class="line${l.flag ? " flagged" : ""}" data-i="${i}" style="--i:${i}">
         <div class="line-main">
           <div class="qty" aria-label="Quantity">
             <button type="button" data-act="dec" aria-label="One less">−</button>
@@ -71,7 +74,7 @@
     $("unmatched").innerHTML = state.unmatched.map((u, i) => {
       const guess = (u.suggestions || []).find(id => menuById[id]);
       return `
-      <li class="line unmatched" data-u="${i}">
+      <li class="line unmatched" data-u="${i}" style="--i:${state.lines.length + i}">
         <div class="line-main">
           <span class="mono qty-static">×${u.qty}</span>
           <button type="button" class="line-name fix" data-act="fix" aria-haspopup="dialog">
@@ -83,9 +86,8 @@
       </li>`;
     }).join("");
 
-    $("corrections").innerHTML = state.corrections.map(c => `<li>↺ ${esc(c)}</li>`).join("");
+    $("corrections").innerHTML = state.corrections.map((c, i) => `<li style="--i:${state.lines.length + state.unmatched.length + i}">↺ ${esc(c)}</li>`).join("");
     $("total").textContent = `₹${total()}`;
-    $("ticket-parser").textContent = state.parser ? `parsed by ${state.parser === "rules" ? "rules (no AI)" : state.parser}` : "";
     renderActions();
   }
 
@@ -140,9 +142,13 @@
     state.transcript = text;
     state.source = source;
     $("transcript-panel").hidden = false;
-    $("transcript").textContent = text;
-    $("source-tag").textContent = label;
-    $("source-tag").className = "tag " + (label === "scripted" ? "tag-scripted" : "tag-live");
+    // Words land one after another, as if being heard (capped so long orders don't drag).
+    const words = text.split(/(\s+)/);
+    const step = Math.min(45, 700 / Math.max(1, words.length / 2));
+    let n = 0;
+    $("transcript").innerHTML = words.map(w => /^\s+$/.test(w) ? w
+      : `<span class="w" style="animation-delay:${Math.round(n++ * step)}ms">${esc(w)}</span>`).join("");
+    $("source-tag").hidden = label !== "scripted";
   }
 
   async function parseTranscript() {
@@ -159,6 +165,9 @@
       state.readBack = false;
       renderTables();
       renderTicket();
+      const tk = $("ticket");
+      tk.classList.remove("fresh"); void tk.offsetWidth; tk.classList.add("fresh");
+      setTimeout(() => tk.classList.remove("fresh"), 1400);
     } catch (e) {
       toast("Couldn't read that order. Speak again, or add items by hand.", true);
       Object.assign(state, { lines: [], unmatched: [], corrections: [], parser: "" });
@@ -250,6 +259,7 @@
         body: { table: state.table, items: state.lines, transcript: state.transcript,
                 language: state.language, source: state.source },
       });
+      await tearOff();
       reset();
       showSent(order);
     } catch (e) {
@@ -258,12 +268,23 @@
     }
   });
 
+  // The chit tears off along its perforation and flies to the kitchen.
+  async function tearOff() {
+    $("actions").hidden = true;
+    if (still()) return;
+    const tk = $("ticket");
+    tk.classList.add("tearing");
+    await wait(420);
+    tk.hidden = true;                  // hide first, so the entrance animation can't replay
+    tk.classList.remove("tearing");
+  }
+
   function showSent(order) {
     $("sent-title").textContent = `Table ${order.table} · order #${order.id}`;
     $("sent-lines").textContent = order.items.map(i =>
       `${i.name || itemName(i.item_id)} ×${i.qty}${i.modifiers.length ? ` (${i.modifiers.join(", ")})` : ""}`).join(" · ");
     $("sent").hidden = false;
-    $("sent").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("sent").scrollIntoView({ behavior: still() ? "auto" : "smooth", block: "center" });
   }
   function hideSent() { $("sent").hidden = true; }
   $("next-order").addEventListener("click", () => {
@@ -299,9 +320,9 @@
     keySet = s.key_set;
     menu = await api("/api/menu");
     menuById = Object.fromEntries(menu.items.map(i => [i.id, i]));
-    $("talk-hint").textContent = keySet
-      ? "Hold the button, speak the order, let go."
-      : "Live voice needs a key. Replay a sample order below.";
+    $("talk-hint").textContent = keySet ? "" : "Key not set, so live voice is off. Replay a sample order below.";
+    $("talk-hint").hidden = keySet;
+    $("sample-row").open = !keySet;
     renderTables();
     renderTicket();
     loadSamples();
