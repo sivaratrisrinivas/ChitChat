@@ -187,3 +187,13 @@ def test_short_script_words_still_match():
     # Two-letter script words: Tamil டீ (tea) and Telugu వడ (vada).
     assert lines(check_ticket(parse("ரெண்டு டீ"), 1)) == [("tea", 2, [])]
     assert lines(check_ticket(parse("ఒక వడ"), 1)) == [("vada", 1, [])]
+
+
+def test_a_word_inside_a_dish_name_is_not_that_dish():
+    # "paneer dosa" contains "neer dosa" and looks like "paper dosa"; it is neither.
+    got = check_ticket(parse("ek paneer dosa, do chai"), 1)
+    assert lines(got) == [("tea", 2, [])]
+    assert [u["heard_as"] for u in got["unmatched"]] == ["paneer dosa"]
+    # spelling variants and Tamil voicing still match
+    assert lines(check_ticket(parse("ek masala thosai, do idly, ek wada"), 1)) == \
+        [("masala_dosa", 1, []), ("idli", 2, []), ("vada", 1, [])]

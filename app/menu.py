@@ -37,6 +37,34 @@ def match_key(text: str) -> str:
     return to_latin(normalize(text))
 
 
+# Opening sounds that languages and spellings swap: Tamil writes t/d and k/g with one letter,
+# "coffee"/"kaapi", "wada"/"vada".
+_ONSET = str.maketrans({"d": "t", "g": "k", "c": "k", "b": "p", "w": "v", "z": "j"})
+
+
+def _sound(word: str) -> str:
+    """A word with its opening sound folded: "thosai" and "dosai" both open with "t"."""
+    if len(word) > 2 and word[1] == "h" and word[0] in "tdkgpbcj":
+        word = word[0] + word[2:]
+    return word[0].translate(_ONSET) + word[1:]
+
+
+def _same_words(heard: str, alias: str) -> bool:
+    """Every heard word must plausibly be a word of the alias: a spelling of it (dose ~ dosa,
+    idly ~ idli, thosai ~ dosai) opens with the same sound and is mostly the same letters, or
+    is near-identical. "paneer" is neither "neer" nor "paper", so those matches are refused."""
+    words = [_sound(a) for a in alias.split()]
+    for w in heard.split():
+        if len(w) < 3:
+            continue
+        w = _sound(w)
+        best = max(words, key=lambda a: fuzz.ratio(w, a, processor=None))
+        r = fuzz.ratio(w, best, processor=None)
+        if r < 90 and (w[0] != best[0] or r < 75):
+            return False
+    return True
+
+
 @dataclass(frozen=True)
 class MenuItem:
     id: str
@@ -77,15 +105,15 @@ class Menu:
         return self.items.get(item_id)
 
     def best_match(self, phrase: str) -> tuple[str | None, float]:
-        """Closest item for a heard phrase, by whole-string similarity."""
+        """Closest item for a heard phrase, by whole-string similarity, skipping aliases that
+        only look close because a different word contains a menu word ("paneer" ~ "neer")."""
         q = match_key(phrase)
         if not q:
             return None, 0.0
-        hit = process.extractOne(q, self._alias_text, scorer=fuzz.ratio, processor=None)
-        if not hit:
-            return None, 0.0
-        _, score, idx = hit
-        return self._alias_item[idx], float(score)
+        for alias, score, idx in process.extract(q, self._alias_text, scorer=fuzz.ratio, processor=None, limit=8):
+            if score >= 100 or _same_words(q, alias):
+                return self._alias_item[idx], float(score)
+        return None, 0.0
 
     def score_against(self, phrase: str, item_id: str) -> float:
         """How well a heard phrase fits one specific item (lenient)."""

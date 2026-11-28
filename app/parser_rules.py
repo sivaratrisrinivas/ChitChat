@@ -225,7 +225,15 @@ def _segment_events(toks: list[str]) -> list[Event]:
             i += 1; continue
         unk.append(tok); i += 1
     flush()
-    return events
+    # An unknown word right before a dish word is part of one dish name the menu doesn't have
+    # ("paneer dosa"), so the pair is one red line, not a red "paneer" plus a plain dosa.
+    merged: list[Event] = []
+    for ev in events:
+        if ev.kind == "ITEM" and merged and merged[-1].kind == "UNK":
+            merged[-1] = Event("UNK", text=f"{merged[-1].text} {ev.text}")
+        else:
+            merged.append(ev)
+    return merged
 
 
 # ---------------------------------------------------------------- binding
