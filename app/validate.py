@@ -8,6 +8,15 @@
 from __future__ import annotations
 
 from .menu import CONFIRM_THRESHOLD, MATCH_THRESHOLD, get_menu, normalize
+from .parser_rules import FILLERS, number_value
+
+_KEEP = {"masala", "set", "plain"}   # filler-looking words that are part of dish names
+
+
+def dish_words(heard: str) -> str:
+    """Drop quantity and filler words a model may leave in heard_as ("eradu tea" -> "tea")."""
+    toks = [t for t in normalize(heard).split() if t in _KEEP or not (number_value(t) or t in FILLERS)]
+    return " ".join(toks) or normalize(heard)
 
 QTY_MIN, QTY_MAX = 1, 20
 
@@ -47,6 +56,7 @@ def check_ticket(raw: dict, table: int | None = None) -> dict:
         mods = _clean_mods(line.get("modifiers"))
 
         resolved = None
+        heard = dish_words(heard) if heard else heard
         best, best_score = menu.best_match(heard) if heard else (None, 0.0)
         if item_id in menu.items:
             own = menu.score_against(heard, item_id) if heard else 100.0
@@ -72,15 +82,22 @@ def check_ticket(raw: dict, table: int | None = None) -> dict:
     for u in raw.get("unmatched") or []:
         if isinstance(u, dict) and str(u.get("heard_as") or "").strip():
             heard = str(u["heard_as"]).strip()
+            if any(normalize(x["heard_as"]) == normalize(heard) for x in unmatched):
+                continue    # the model listed it twice
             unmatched.append({"heard_as": heard, "qty": _to_int(u.get("qty")) or 1,
                               "suggestions": u.get("suggestions") or menu.suggest(heard)})
 
-    # Merge same item + same modifiers.
+    # Merge same item + same modifiers. If the parser says the speaker corrected
+    # this item, the later line replaces the earlier one instead of adding to it.
+    corrections_text = " ".join(str(c) for c in raw.get("corrections") or []).lower()
     merged: list[dict] = []
     for entry in items:
         twin = next((m for m in merged if m["item_id"] == entry["item_id"]
                      and m["modifiers"] == entry["modifiers"] and "flag" not in m and "flag" not in entry), None)
-        if twin:
+        name = menu.get(entry["item_id"]).name.split(" (")[0].lower()
+        if twin and (name in corrections_text or entry["item_id"] in corrections_text):
+            twin["qty"] = entry["qty"]
+        elif twin:
             twin["qty"] += entry["qty"]
             if twin["qty"] > QTY_MAX:
                 twin["flag"] = f"quantity must be {QTY_MIN}-{QTY_MAX}"

@@ -61,6 +61,15 @@ MODIFIER_PHRASES = {
     "parcel": "parcel", "parcels": "parcel", "takeaway": "parcel", "take away": "parcel", "pack": "parcel",
     "ಪಾರ್ಸೆಲ್": "parcel", "पार्सल": "parcel", "hot": "hot", "cold": "cold", "no ice": "no ice",
 }
+# Script words used inside notes, mapped to the Latin spellings above, so mixed
+# output like "no चटनी" or "ಈರುಳ್ಳಿ beda" still reads as a note.
+NOTE_WORDS = {
+    "चटनी": "chutney", "ಚಟ್ನಿ": "chutney", "प्याज": "pyaaz", "प्याज़": "pyaaz", "ಈರುಳ್ಳಿ": "eerulli",
+    "ಸಕ್ಕರೆ": "sakkare", "चीनी": "cheeni", "पार्सल": "parcel", "ಪಾರ್ಸೆಲ್": "parcel", "नहीं": "nahi",
+    "ಬೇಡ": "beda", "सांभर": "sambar", "सांबर": "sambar", "ಸಾಂಬಾರ್": "sambar", "ಖಾರ": "khara",
+    "ಕಮ್ಮಿ": "kammi", "तीखा": "teekha", "कम": "kam", "ज्यादा": "zyada", "ज़्यादा": "zyada",
+    "ಜಾಸ್ತಿ": "jaasti", "बिना": "bina", "ऑनियन": "onion", "ಆನಿಯನ್": "onion", "शुगर": "sugar", "ಶುಗರ್": "sugar",
+}
 _MOD_TOKENS = sorted(((tuple(k.split()), v) for k, v in MODIFIER_PHRASES.items()), key=lambda kv: -len(kv[0]))
 
 # Words that carry no order information.
@@ -134,7 +143,8 @@ def _tokenize(transcript: str) -> tuple[list[list[str]], int | None]:
 def _match_modifier(toks: list[str], i: int) -> tuple[str, int] | None:
     for phrase, canon in _MOD_TOKENS:
         n = len(phrase)
-        if tuple(toks[i:i + n]) == phrase:
+        window = toks[i:i + n]
+        if tuple(window) == phrase or tuple(NOTE_WORDS.get(t, t) for t in window) == phrase:
             return canon, n
     return None
 
@@ -201,6 +211,7 @@ def parse(transcript: str, table: int | None = None) -> dict:
     lines: list[Line] = []
     unmatched: list[dict] = []
     corrections: list[str] = []
+    unknown: list[str] = []            # words the rules could not place anywhere
 
     pending_qty: tuple[int, str] | None = None
     pending_mods: list[str] = []
@@ -283,6 +294,8 @@ def parse(transcript: str, table: int | None = None) -> dict:
                         correction, correction_used = None, True
                     unmatched.append({"heard_as": ev.text, "qty": qty})
                     pending_qty = None
+                else:
+                    unknown.append(ev.text)
                 continue
 
     if correction and not correction_used and lines and correction in REMOVE_MARKERS:
@@ -295,6 +308,7 @@ def parse(transcript: str, table: int | None = None) -> dict:
                   for l in lines],
         "unmatched": unmatched,
         "corrections": corrections,
+        "unknown": unknown,
     }
 
 

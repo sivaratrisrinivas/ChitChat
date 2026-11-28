@@ -14,6 +14,7 @@ from functools import lru_cache
 from rapidfuzz import fuzz, process
 
 from .config import DATA_DIR
+from .translit import to_latin
 
 # A heard phrase must score at least this (0-100) against an item's name or
 # sounds_like spelling to count as that item. Below it, the line is unmatched.
@@ -29,6 +30,11 @@ def normalize(text: str) -> str:
     text = unicodedata.normalize("NFC", text or "").lower()
     text = re.sub(r"[^\w\sऀ-ॿಀ-೿]", " ", text)
     return re.sub(r"\s+", " ", text).strip()
+
+
+def match_key(text: str) -> str:
+    """One Latin spelling for matching, whatever script the words came in."""
+    return to_latin(normalize(text))
 
 
 @dataclass(frozen=True)
@@ -61,8 +67,8 @@ class Menu:
         self._alias_text: list[str] = []
         self._alias_item: list[str] = []
         for item in self.items.values():
-            for alias in {normalize(item.name), normalize(re.sub(r"\(.*?\)", "", item.name)),
-                          *(normalize(s) for s in item.sounds_like)}:
+            for alias in {match_key(item.name), match_key(re.sub(r"\(.*?\)", "", item.name)),
+                          *(match_key(s) for s in item.sounds_like)}:
                 if alias:
                     self._alias_text.append(alias)
                     self._alias_item.append(item.id)
@@ -72,7 +78,7 @@ class Menu:
 
     def best_match(self, phrase: str) -> tuple[str | None, float]:
         """Closest item for a heard phrase, by whole-string similarity."""
-        q = normalize(phrase)
+        q = match_key(phrase)
         if not q:
             return None, 0.0
         hit = process.extractOne(q, self._alias_text, scorer=fuzz.ratio, processor=None)
@@ -83,7 +89,7 @@ class Menu:
 
     def score_against(self, phrase: str, item_id: str) -> float:
         """How well a heard phrase fits one specific item (lenient)."""
-        q = normalize(phrase)
+        q = match_key(phrase)
         item = self.get(item_id)
         if not q or not item:
             return 0.0
@@ -92,7 +98,7 @@ class Menu:
 
     def suggest(self, phrase: str, limit: int = 3) -> list[str]:
         """Ranked item ids a waiter might have meant, for the tap-to-fix picker."""
-        q = normalize(phrase)
+        q = match_key(phrase)
         if not q:
             return []
         hits = process.extract(q, self._alias_text, scorer=fuzz.WRatio, processor=None, limit=limit * 6)

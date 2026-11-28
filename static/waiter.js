@@ -198,6 +198,7 @@
     try {
       const r = await api("/api/readback", { method: "POST", body: { order } });
       if (r instanceof Blob) {
+        toast("Reading back…");
         const audio = new Audio(URL.createObjectURL(r));
         await audio.play();
       } else {

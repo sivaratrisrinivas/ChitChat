@@ -66,8 +66,9 @@ chitchat/
 ### Slice 3: live voice (needs a key)
 - First: check docs.sarvam.ai for current STT endpoint/model, whether "Sarvam Dictate" with vocabulary exists, the chat completion model name, and the newest Bulbul model. Report findings before writing Sarvam code.
 - Hold-to-talk with MediaRecorder → `POST /api/transcribe` → Sarvam STT.
-- `POST /api/parse` with key → LLM call returning the fixed JSON schema → same 4.4 checks in code. LLM behind a small `LLMParser` interface; on any LLM error, fall back to the rule parser.
-- `POST /api/readback` with key → Sarvam TTS audio; browser speechSynthesis otherwise.
+- `POST /api/parse`: **rules first, AI assist** (decided 28 Nov after sarvam-105b scored 4/7 on our test orders vs 7/7 for rules). Rules parse every transcript; if they leave unmatched/unknown words and a key is set, the LLM (`sarvam-105b`, JSON schema, behind an `OrderParser` interface) parses too and the ticket with fewer unmatched lines wins. Same 4.4 checks either way.
+- Speech-to-text: Sarvam Dictate (`/v2/dictate`, menu as vocabulary), fallback `saaras:v4` with keyterms. The raw transcript is parsed so self-corrections stay visible. Kannada/Devanagari is transliterated to Latin for matching.
+- `POST /api/readback` with key → Sarvam `bulbul:v4-flash` audio; browser speechSynthesis otherwise.
 - **Check:** no-.env compose run still works; with your key, a Hinglish and a Kannada order work live.
 - **DoD covered:** "live flow works for Hindi + English and for Kannada", "self-correction" (LLM path).
 

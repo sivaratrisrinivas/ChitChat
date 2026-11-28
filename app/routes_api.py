@@ -1,8 +1,11 @@
 """HTTP + WebSocket API (brief section 4.5)."""
 from __future__ import annotations
 
+import logging
+from urllib.parse import quote
+
 from fastapi import APIRouter, File, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import db
@@ -14,6 +17,7 @@ from .samples import load_samples, public
 from .validate import OrderError, check_confirmed_order
 
 router = APIRouter(prefix="/api")
+log = logging.getLogger("chitchat.api")
 
 
 def err(status: int, code: str, detail: str = "") -> JSONResponse:
@@ -36,7 +40,20 @@ def menu():
 async def transcribe(audio: UploadFile = File(...)):
     if not key_set():
         return err(400, "key_not_set", "Set SARVAM_API_KEY in .env for live voice. Sample mode works without it.")
-    return err(501, "not_implemented", "Live speech-to-text arrives in the next build step.")
+    data = await audio.read()
+    if not data:
+        return err(400, "empty_audio", "No audio received. Hold the button while you speak.")
+    if len(data) > 10_000_000:
+        return err(413, "audio_too_large", "Keep each order under 30 seconds.")
+    from .voice.stt import transcribe as stt
+    try:
+        result = await stt(data, audio.filename or "order.webm", audio.content_type or "audio/webm")
+    except Exception as e:
+        log.warning("speech-to-text failed: %s", e)
+        return err(502, "stt_failed", "Speech-to-text is unavailable right now. Try again or replay a sample.")
+    if not result["transcript"].strip():
+        return err(422, "no_speech", "Didn't catch that. Hold the button and speak the order.")
+    return result
 
 
 class ParseBody(BaseModel):
@@ -58,6 +75,13 @@ async def readback(body: ReadbackBody):
     order = body.order or {}
     items = [i for i in order.get("items", []) if i.get("item_id") in get_menu().items]
     text = readback_text(order.get("table"), items)
+    if key_set():
+        from .voice.tts import synthesize
+        try:
+            wav = await synthesize(text, "en-IN")
+            return Response(wav, media_type="audio/wav", headers={"X-Readback-Text": quote(text)})
+        except Exception as e:
+            log.warning("TTS failed, browser fallback: %s", e)
     return {"fallback": "browser_tts", "text": text, "lang": "en-IN"}
 
 

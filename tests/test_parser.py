@@ -75,3 +75,30 @@ def test_confirmed_order_rejects_bad_lines():
 def test_language_detection():
     assert detect_language("ಎರಡು ಮಸಾಲೆ ದೋಸೆ") == "kn"
     assert "hi" in detect_language("do masala dosa aur ek chai")
+
+
+def test_mixed_script_dictate_output():
+    # What Sarvam Dictate actually returned for a Kannada order (codemix mode).
+    got = check_ticket(parse("Table 7, 2 ಮಸಾಲೆ ದೋಸೆ, ಈರುಳ್ಳಿ ಬೇಡ, 1 set ದೋಸೆ parcel, 3 filter coffee."), None)
+    assert got["table"] == 7
+    assert lines(got) == [("masala_dosa", 2, ["no onion"]), ("set_dosa", 1, ["parcel"]), ("filter_coffee", 3, [])]
+    assert got["unmatched"] == []
+
+
+def test_transliteration():
+    from app.translit import to_latin
+    assert to_latin("ದೋಸೆ") == "dose"
+    assert to_latin("ಮೊಸರನ್ನ") == "mosaranna"
+
+
+def test_llm_correction_replaces_instead_of_summing():
+    raw = {"items": [{"item_id": "filter_coffee", "heard_as": "filter coffee", "qty": 1, "modifiers": []},
+                     {"item_id": "filter_coffee", "heard_as": "filter coffee", "qty": 2, "modifiers": []}],
+           "corrections": ["changed filter coffee qty 1 -> 2 (speaker said 'nahi, do')"]}
+    assert lines(check_ticket(raw, 4)) == [("filter_coffee", 2, [])]
+
+
+def test_mixed_script_notes():
+    got = check_ticket(parse("Table 4. 2 मसाला डोसा, 1 filter coffee. नहीं नहीं, 2 filter coffee, 1 वड़ा, no चटनी।"), None)
+    assert lines(got) == [("masala_dosa", 2, []), ("filter_coffee", 2, []), ("vada", 1, ["no chutney"])]
+    assert len(got["corrections"]) == 1
