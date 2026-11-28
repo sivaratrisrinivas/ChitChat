@@ -69,7 +69,7 @@ flowchart TB
     subgraph server["FastAPI, one Docker container"]
         transcribe["POST /api/transcribe"]
         parse["POST /api/parse"]
-        rules["Rule parser<br/>number words EN / HI / KN<br/>'nahi', 'illa' corrections<br/>fuzzy menu match"]
+        rules["Rule parser<br/>number words EN / HI / KN / TA / TE<br/>'nahi', 'illa', 'kaadu' corrections<br/>fuzzy menu match, word by word"]
         checks["Code checks, no LLM<br/>item must be in menu.json<br/>qty 1–20, prices from menu"]
         readback["POST /api/readback<br/>no key: text for browser speech"]
         orders["POST /api/orders<br/>PATCH /api/orders/{id}"]
