@@ -1,0 +1,33 @@
+{
+  "table": 2,
+  "items": [
+    {
+      "item_id": "idli_vada",
+      "heard_as": "idli vada",
+      "qty": 2,
+      "modifiers": []
+    },
+    {
+      "item_id": "upma",
+      "heard_as": "khara bath",
+      "qty": 1,
+      "modifiers": []
+    },
+    {
+      "item_id": "kesari_bath",
+      "heard_as": "kesari bath",
+      "qty": 1,
+      "modifiers": []
+    },
+    {
+      "item_id": "tea",
+      "heard_as": "tea",
+      "qty": 2,
+      "modifiers": [
+        "no sugar"
+      ]
+    }
+  ],
+  "unmatched": [],
+  "corrections": []
+}

@@ -1,0 +1,39 @@
+{
+  "table": 9,
+  "items": [
+    {
+      "item_id": "idli",
+      "heard_as": "idli",
+      "qty": 3,
+      "modifiers": []
+    },
+    {
+      "item_id": "rava_masala_dosa",
+      "heard_as": "rava masala dosa",
+      "qty": 1,
+      "modifiers": []
+    },
+    {
+      "item_id": "mini_meals",
+      "heard_as": "mini meals",
+      "qty": 2,
+      "modifiers": []
+    },
+    {
+      "item_id": "badam_milk",
+      "heard_as": "badam milk",
+      "qty": 1,
+      "modifiers": []
+    },
+    {
+      "item_id": "tea",
+      "heard_as": "chai",
+      "qty": 2,
+      "modifiers": []
+    }
+  ],
+  "unmatched": [],
+  "corrections": [
+    "replaced rava dosa with rava masala dosa (speaker said 'nahi, rava masala dosa')"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "s02_kannada_modifiers",
+  "title": "Kannada order with modifiers (no onion, parcel)",
+  "label": "scripted",
+  "language": "kn+en",
+  "table": 7,
+  "audio": null,
+  "note": "Scripted placeholder. Replace with a real recorded order (audio.webm) from the field visit."
+}

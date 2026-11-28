@@ -1,0 +1,29 @@
+{
+  "table": 4,
+  "items": [
+    {
+      "item_id": "masala_dosa",
+      "heard_as": "masala dosa",
+      "qty": 2,
+      "modifiers": []
+    },
+    {
+      "item_id": "filter_coffee",
+      "heard_as": "filter coffee",
+      "qty": 2,
+      "modifiers": []
+    },
+    {
+      "item_id": "vada",
+      "heard_as": "vada",
+      "qty": 1,
+      "modifiers": [
+        "no chutney"
+      ]
+    }
+  ],
+  "unmatched": [],
+  "corrections": [
+    "changed filter coffee qty 1 -> 2 (speaker said 'nahi, do filter coffee')"
+  ]
+}

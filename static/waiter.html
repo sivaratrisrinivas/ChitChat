@@ -22,13 +22,55 @@
   <strong>Key not set.</strong> Live voice needs <code>SARVAM_API_KEY</code> in <code>.env</code>.
   Sample mode works without it: replay a sample order on the Waiter screen.
 </div>
-<main class="narrow">
-  <div class="chit">
-    <h2>New order</h2>
-    <p class="muted">Waiter screen. Voice capture and the sample replay arrive in the next build step.</p>
+<main class="narrow waiter">
+  <section class="panel">
+    <div class="panel-head"><h2>Table</h2><span class="muted small" id="table-label">Pick one</span></div>
+    <div class="tables" id="tables" role="radiogroup" aria-label="Table number"></div>
+  </section>
+
+  <section class="panel talk">
+    <button id="talk" class="talk-btn" type="button" disabled aria-describedby="talk-hint">
+      <span class="mic" aria-hidden="true"></span>
+      <span id="talk-label">Hold to talk</span>
+    </button>
+    <p id="talk-hint" class="muted small center">Checking voice…</p>
+    <div class="sample-row">
+      <label for="sample" class="small">Replay sample order</label>
+      <div class="row">
+        <select id="sample"><option value="">Loading samples…</option></select>
+        <button id="replay" class="btn secondary small" type="button">Replay</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="transcript-panel" hidden>
+    <div class="panel-head"><h2>Heard</h2><span class="tag" id="source-tag"></span></div>
+    <audio id="sample-audio" controls hidden></audio>
+    <p id="transcript" class="transcript mono"></p>
+  </section>
+
+  <section id="ticket" class="chit ticket" hidden aria-live="polite">
+    <div class="ticket-head">
+      <h2 id="ticket-title">Table –</h2>
+      <span class="muted small" id="ticket-parser"></span>
+    </div>
+    <ul id="lines" class="lines"></ul>
+    <ul id="unmatched" class="lines"></ul>
+    <ul id="corrections" class="notes"></ul>
+    <div class="perf"></div>
+    <div class="total-row"><span>Total</span><strong id="total" class="mono">₹0</strong></div>
+  </section>
+
+  <div class="actions" id="actions" hidden>
+    <p id="action-hint" class="small center"></p>
+    <div class="row">
+      <button id="readback" class="btn secondary" type="button">Read back</button>
+      <button id="confirm" class="btn" type="button">Confirm &amp; send</button>
+    </div>
   </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </main>
 <script src="/static/common.js"></script>
-<script>ChitChat.initChrome();</script>
+<script src="/static/waiter.js"></script>
 </body>
 </html>

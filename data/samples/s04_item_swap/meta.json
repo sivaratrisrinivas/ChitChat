@@ -1,0 +1,9 @@
+{
+  "id": "s04_item_swap",
+  "title": "Hindi + English, waiter swaps one item mid-sentence",
+  "label": "scripted",
+  "language": "hi+en",
+  "table": 9,
+  "audio": null,
+  "note": "Scripted placeholder. Replace with a real recorded order (audio.webm) from the field visit."
+}

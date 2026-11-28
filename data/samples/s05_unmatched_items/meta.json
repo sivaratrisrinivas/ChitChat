@@ -1,0 +1,9 @@
+{
+  "id": "s05_unmatched_items",
+  "title": "Order with items not on the menu (tap to fix)",
+  "label": "scripted",
+  "language": "hi+en",
+  "table": 11,
+  "audio": null,
+  "note": "Scripted placeholder. Replace with a real recorded order (audio.webm) from the field visit."
+}

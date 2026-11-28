@@ -22,10 +22,21 @@
   <strong>Key not set.</strong> Live voice needs <code>SARVAM_API_KEY</code> in <code>.env</code>.
   Sample mode works without it: replay a sample order on the Waiter screen.
 </div>
-<main>
-  <div class="empty">No open tickets yet.</div>
+<main class="board-wrap">
+  <div class="board-head">
+    <h1>Kitchen board</h1>
+    <span class="muted" id="open-count">–</span>
+    <span class="spacer"></span>
+    <span id="conn" class="conn" title="Live connection">connecting…</span>
+  </div>
+  <section id="board" class="board" aria-live="polite"></section>
+  <div id="empty" class="empty" hidden>No open tickets. New orders appear here the moment the waiter sends them.</div>
+  <details class="done-strip" id="done-strip">
+    <summary>Recently done (<span id="done-count">0</span>)</summary>
+    <ul id="done-list"></ul>
+  </details>
 </main>
 <script src="/static/common.js"></script>
-<script>ChitChat.initChrome();</script>
+<script src="/static/kitchen.js"></script>
 </body>
 </html>

@@ -1,0 +1,9 @@
+{
+  "id": "s01_hinglish_correction",
+  "title": "Hinglish order with a self-correction ('nahi, do')",
+  "label": "scripted",
+  "language": "hi+en",
+  "table": 4,
+  "audio": null,
+  "note": "Scripted placeholder. Replace with a real recorded order (audio.webm) from the field visit."
+}

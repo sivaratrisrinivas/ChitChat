@@ -1,0 +1,9 @@
+{
+  "id": "s03_kanglish_postfix",
+  "title": "Romanised Kannada, quantity after the item ('dose eradu')",
+  "label": "scripted",
+  "language": "kn+en",
+  "table": 2,
+  "audio": null,
+  "note": "Scripted placeholder. Replace with a real recorded order (audio.webm) from the field visit."
+}
