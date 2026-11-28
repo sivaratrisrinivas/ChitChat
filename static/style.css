@@ -477,17 +477,10 @@ h1, h2,
 .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: .02em; }
 h1, .board-head h1, .sent h2 { color: var(--head-ink); }
 
-/* painted header + hanging toran of marigolds and mango leaves */
+/* painted header */
 .topbar { position: relative; z-index: 6; border-bottom: 0; }
 .topbar nav a { color: var(--topbar-ink); }
-.topbar::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 18px; pointer-events: none;
-  background:
-    radial-gradient(circle at 50% 7px, var(--marigold) 0 4.5px, var(--marigold-deep) 5px 6px, transparent 6.5px) 0 0 / 26px 18px repeat-x,
-    conic-gradient(from -20deg at 50% 100%, var(--toran-leaf) 0 40deg, transparent 0) 13px 1px / 26px 15px repeat-x,
-    linear-gradient(var(--toran-string), var(--toran-string)) 0 0 / 100% 2px no-repeat;
-}
-main { padding-top: 1.6rem; }
+
 
 /* steel: table numbers like tumbler rims, qty stepper like a steel plate */
 .table-btn {
@@ -555,8 +548,6 @@ main { padding-top: 1.6rem; }
 .send-btn { height: 3.4rem; font-size: 1.1rem; }
 
 /* kitchen: read from across the room, tap anywhere on a card */
-.kitchen-screen .topbar::after { content: none; }
-.kitchen-screen main { padding-top: 1rem; }
 .board { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .card { cursor: pointer; }
 .card h2 { font-size: 2rem; }
@@ -598,3 +589,8 @@ main { padding-top: 1.6rem; }
   .card:active:not(.leaving) { transform: none; }
 }
 @keyframes soft-in { from { opacity: 0; } }
+
+/* Waiter at rest: the one action sits in the middle of the screen, not stuck to the top.
+   Once a chit is on screen the page flows normally. */
+main.waiter { display: flex; flex-direction: column; min-height: calc(100svh - 4rem); }
+main.waiter:has(#ticket[hidden]):has(#sent[hidden]) .talk { margin-block: auto; padding-bottom: 4rem; }
