@@ -33,6 +33,7 @@
     rec.ondataavailable = ev => ev.data.size && chunks.push(ev.data);
     rec.onstop = upload;
     rec.start();
+    if (navigator.vibrate) navigator.vibrate(12);   // a tick under the thumb: recording started
     startedAt = Date.now();
     btn.classList.add("recording");
     label.textContent = "Listening… 0s";
@@ -43,6 +44,7 @@
   function stop() {
     if (!rec || rec.state === "inactive") return;
     clearInterval(tick); clearTimeout(stopTimer);
+    if (navigator.vibrate) navigator.vibrate(8);
     rec.stop();
   }
 
@@ -79,6 +81,7 @@
   ChitChat.status().then(s => {
     const ok = s.key_set && navigator.mediaDevices && window.MediaRecorder;
     btn.disabled = !ok;
+    if (!s.key_set) label.textContent = "Live voice off";
     if (s.key_set && !ok) hint.textContent = "This browser can't record audio here. Open over https or localhost.";
   });
 })();

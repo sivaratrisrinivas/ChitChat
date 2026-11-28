@@ -88,8 +88,13 @@
     const id = d ? d.dataset.done : u ? u.dataset.undo : null;
     if (!id) return;
     (d || u).disabled = true;
+    const cardEl = d && d.closest(".card");
+    if (cardEl) {                       // let the card leave before the board re-renders without it
+      cardEl.classList.add("leaving");
+      await new Promise(r => setTimeout(r, 160));
+    }
     try { await api(`/api/orders/${id}`, { method: "PATCH", body: { status: d ? "done" : "open" } }); }
-    catch { (d || u).disabled = false; }
+    catch { (d || u).disabled = false; if (cardEl) cardEl.classList.remove("leaving"); }
   });
 
   // A soft two-note chime for new tickets (no audio files needed).

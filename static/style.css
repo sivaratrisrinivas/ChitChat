@@ -12,6 +12,8 @@
   --chili-soft: #fbe4e1;
   --turmeric: #e0a526;
   --radius: 10px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", sans-serif;
 }
@@ -90,10 +92,8 @@ main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
   background: var(--leaf); color: var(--paper);
   text-decoration: none;
 }
-.btn:hover { background: var(--leaf-dark); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn.secondary { background: var(--paper); color: var(--coffee); border: 2px solid var(--coffee-soft); }
-.btn.secondary:hover { background: #f3ede1; }
 .btn.block { width: 100%; }
 .btn.small { padding: .4rem .7rem; font-size: .9rem; }
 
@@ -149,12 +149,18 @@ select {
   color: var(--paper); font-weight: 800; font-size: 1rem;
   box-shadow: 0 10px 24px -10px rgba(31,74,31,.8), inset 0 -4px 0 rgba(0,0,0,.15);
   user-select: none; -webkit-user-select: none; touch-action: none;
-  transition: transform .08s ease;
+  transition: transform 160ms var(--ease-out);
+  position: relative;
 }
 .talk-btn:disabled { background: #c9c3b6; box-shadow: none; color: #f7f3ea; cursor: not-allowed; }
-.talk-btn.recording { transform: scale(1.06); background: radial-gradient(circle at 35% 30%, #d0453c, var(--chili)); animation: pulse 1.2s infinite; }
+.talk-btn.recording { transform: scale(1.06); background: radial-gradient(circle at 35% 30%, #d0453c, var(--chili)); }
 .talk-btn.busy { opacity: .7; }
-@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(179,38,30,.45); } 50% { box-shadow: 0 0 0 16px rgba(179,38,30,0); } }
+.talk-btn::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 3px solid var(--chili); opacity: 0; pointer-events: none;
+}
+.talk-btn.recording::after { animation: ring 1.2s var(--ease-out) infinite; }
+@keyframes ring { from { transform: scale(1); opacity: .6; } to { transform: scale(1.3); opacity: 0; } }
 .mic { width: 26px; height: 38px; border: 4px solid currentColor; border-radius: 14px; position: relative; }
 .mic::after { content: ""; position: absolute; left: 50%; bottom: -14px; width: 4px; height: 10px; background: currentColor; transform: translateX(-50%); }
 .sample-row { text-align: left; margin-top: .6rem; padding-top: .7rem; border-top: 2px dashed var(--paper-edge); }
@@ -176,11 +182,10 @@ select {
 .qty span { min-width: 1.4rem; text-align: center; font-weight: 700; }
 .qty-static { min-width: 3rem; text-align: center; font-weight: 700; color: var(--chili); }
 .x { border: 0; background: none; color: var(--coffee-soft); font-size: 1rem; width: 2rem; height: 2rem; border-radius: 50%; }
-.x:hover { background: var(--paper-edge); }
 .mods { display: flex; flex-wrap: wrap; gap: .3rem; margin: .35rem 0 0 6.6rem; }
 .mods:empty { display: none; }
 .chip { border: 0; border-radius: 99px; padding: .15rem .55rem; font-size: .8rem; background: var(--leaf-soft); color: var(--leaf-dark); }
-.mods select { padding: .1rem .4rem; font-size: .8rem; border-radius: 99px; border-width: 1px; }
+.mods select { padding: .1rem .4rem; font-size: .85rem; border-radius: 99px; border-width: 1px; }
 .line.unmatched { background: var(--chili-soft); border: 2px solid var(--chili); border-radius: 8px; padding: .5rem; margin: .4rem 0; cursor: pointer; }
 .line.unmatched strong { color: var(--chili); }
 .line.flagged .qty { border-color: var(--chili); }
@@ -202,7 +207,7 @@ select {
   position: fixed; left: 50%; top: 4.2rem; transform: translate(-50%, -20px); opacity: 0; pointer-events: none;
   max-width: min(92vw, 520px); background: var(--coffee); color: var(--paper);
   padding: .6rem 1rem; border-radius: var(--radius); font-size: .92rem; z-index: 20;
-  transition: opacity .2s, transform .2s;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.error { background: var(--chili); }
@@ -227,7 +232,7 @@ select {
 .card-items li { display: flex; gap: .5rem; padding: .3rem 0; border-bottom: 1px dashed var(--paper-edge); }
 .card-items .q { font-weight: 800; min-width: 2.2rem; color: var(--coffee); }
 .card-items em { display: block; font-size: .85rem; color: var(--chili); font-style: normal; font-weight: 600; }
-.card.pop { animation: pop .5s ease-out; }
+.card.pop { animation: pop 300ms var(--ease-out); }
 @keyframes pop { from { transform: translateY(-12px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
 .done-strip { margin-top: 1.5rem; background: var(--paper); border-radius: var(--radius); padding: .6rem 1rem; }
 .done-strip summary { cursor: pointer; font-weight: 700; color: var(--coffee); }
@@ -255,16 +260,16 @@ select {
 .line.unmatched .fix:focus-visible { outline: 2px solid var(--chili); outline-offset: 3px; border-radius: 4px; }
 .fixed { display: inline-block; margin-left: .3rem; padding: 0 .4rem; border-radius: 99px; background: var(--leaf-soft); color: var(--leaf-dark); font-weight: 700; font-size: .7rem; }
 .add-item { display: block; width: 100%; margin: .6rem 0 0; padding: .5rem; border: 2px dashed var(--paper-edge); border-radius: 8px; background: none; color: var(--leaf-dark); font-weight: 700; }
-.add-item:hover { border-color: var(--leaf); }
 
 .picker {
   border: 0; padding: 0; margin: auto auto 0; width: min(100vw, 560px); max-width: 100vw;
   max-height: 85vh; border-radius: 16px 16px 0 0; background: var(--paper); color: var(--ink);
   display: none; flex-direction: column;
 }
-.picker[open] { display: flex; animation: sheet-up .2s ease-out; }
-.picker::backdrop { background: rgba(42,29,20,.45); }
-@keyframes sheet-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+.picker[open] { display: flex; animation: sheet-up 320ms var(--ease-drawer); }
+.picker::backdrop { background: rgba(42,29,20,.45); animation: fade-in 200ms var(--ease-out); }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @media (min-width: 700px) { .picker { margin: auto; border-radius: 16px; max-height: 80vh; } }
 .picker-head { display: flex; align-items: flex-start; gap: .5rem; padding: 1rem 1rem .4rem; }
 .picker-head p { flex: 1; margin: 0; font-size: 1.05rem; }
@@ -279,9 +284,8 @@ select {
 #picker-list { flex: 1; min-height: 8rem; }
 .pick-list.suggest { padding-bottom: .3rem; overflow: visible; }
 .pick { display: flex; justify-content: space-between; width: 100%; padding: .7rem .5rem; border: 0; border-bottom: 1px dashed var(--paper-edge); background: none; color: var(--ink); text-align: left; }
-.pick:hover, .pick:focus-visible { background: var(--leaf-soft); outline: none; }
+.pick:focus-visible { background: var(--leaf-soft); outline: none; }
 .suggest .pick { background: var(--leaf-soft); border: 0; border-radius: 8px; margin-bottom: .3rem; font-weight: 700; }
-.suggest .pick:hover { background: #d3e5c7; }
 
 .readback-text { max-width: 488px; margin: 0 auto .45rem !important; padding: .35rem .6rem; border-radius: 6px; background: var(--leaf-soft); color: var(--leaf-dark); font-family: var(--mono); }
 #confirm.ready { box-shadow: 0 0 0 3px var(--leaf-soft); }
@@ -295,7 +299,57 @@ select {
   animation: stamp .35s cubic-bezier(.2,1.6,.4,1);
 }
 @keyframes stamp { from { transform: rotate(-6deg) scale(1.8); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .stamp, .picker[open], .card.pop { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .stamp, .picker[open], .card.pop, .picker::backdrop, .talk-btn.recording::after { animation: none; }
+  .talk-btn.recording::after { opacity: .6; }
+}
 .picker > * { flex-shrink: 0; }
 .picker > #picker-list { flex-shrink: 1; }
 .cat { line-height: 1.4; white-space: nowrap; }
+
+/* ---------- feel native on a phone (mobile-native + Emil pass) ---------- */
+html {
+  -webkit-tap-highlight-color: transparent;   /* no grey flash on tap; :active below replaces it */
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;                /* app, not a document: no pull-to-refresh mid-order */
+}
+button, a, select, [role="button"] { touch-action: manipulation; }   /* no 300ms double-tap wait */
+button, .btn, .chip, .cat, .table-btn {
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+@media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }  /* iOS zooms below 16px */
+
+.topbar { padding-top: max(.7rem, env(safe-area-inset-top, 0px)); padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
+.picker { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.pick-list { overscroll-behavior: contain; }
+.toast { top: calc(4.2rem + env(safe-area-inset-top, 0px)); }
+
+/* Press feedback on every tappable thing: answers on finger-down, not on release. */
+.btn, .table-btn, .chip, .cat, .pick, .qty button, .x, .add-item, .line.unmatched .fix {
+  transition: transform 140ms var(--ease-out), background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+.btn:active:not(:disabled), .table-btn:active, .chip:active, .cat:active, .add-item:active { transform: scale(0.97); }
+.qty button:active, .x:active { transform: scale(0.88); }
+.pick:active { background: var(--leaf-soft); }
+.line.unmatched:active { background: #f8d6d1; }
+.talk-btn:active:not(:disabled) { transform: scale(0.96); }
+.talk-btn.recording { transform: scale(1.06); }
+.table-btn.on { transform: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) { background: var(--leaf-dark); }
+  .btn.secondary:hover:not(:disabled) { background: #f3ede1; }
+  .x:hover { background: var(--paper-edge); }
+  .add-item:hover { border-color: var(--leaf); }
+  .pick:hover { background: var(--leaf-soft); }
+  .suggest .pick:hover { background: #d3e5c7; }
+  .table-btn:not(.on):hover { border-color: var(--coffee-soft); }
+  .cat:not(.on):hover { border-color: var(--coffee-soft); }
+}
+
+/* Live voice off: the big button says so instead of looking broken. */
+.talk-btn:disabled .mic { opacity: .6; }
+
+/* Kitchen: a Done card leaves instead of vanishing. */
+.card { transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
+.card.leaving { opacity: 0; transform: scale(0.96); pointer-events: none; }
