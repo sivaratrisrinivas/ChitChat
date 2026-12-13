@@ -19,13 +19,18 @@ log = logging.getLogger("chitchat")
 
 
 def seed_board():
-    """On first start, put 2 open orders on the board so the cook sees a working queue."""
+    """On first start, put 2 open orders on the board so the cook sees a working queue.
+
+    No table number: there are no tables in this shop, the order gets a number. The
+    sample transcripts still carry the old table word, so it is parsed away and not
+    stored - otherwise the board would show a table that does not exist.
+    """
     if db.count_orders():
         return
     for minutes_ago, sample in zip((9, 4), list(load_samples().values())[:2]):
-        ticket = check_ticket(parse(sample["transcript"], sample["table"]), sample["table"])
+        ticket = check_ticket(parse(sample["transcript"], None), None)
         if ticket["items"]:
-            db.create_order(ticket["items"], table_no=ticket["table"], transcript=sample["transcript"],
+            db.create_order(ticket["items"], table_no=None, transcript=sample["transcript"],
                             language=detect_language(sample["transcript"]), source="sample",
                             created_at=db.now_iso(minutes_ago))
     seeded = db.list_active(2)
