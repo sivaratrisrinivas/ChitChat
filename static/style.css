@@ -594,3 +594,83 @@ h1, .board-head h1, .sent h2 { color: var(--head-ink); }
    Once a chit is on screen the page flows normally. */
 main.waiter { display: flex; flex-direction: column; min-height: calc(100svh - 4rem); }
 main.waiter:has(#ticket[hidden]):has(#sent[hidden]) .talk { margin-block: auto; padding-bottom: 4rem; }
+
+/* =====================================================================
+   Finale: the queue. The cook reads the board from 1.5 m with wet hands,
+   so the number is huge, the verbs are one tap, and nothing needs aiming.
+   ===================================================================== */
+
+/* ---- talk screen ---- */
+main.talk-screen { max-width: 560px; }
+.talk-screen .talk { padding-top: .6rem; }
+.chit.said { padding: 1rem 1.1rem; }
+.chit.said h2 { margin: 0 0 .35rem; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--coffee-soft); }
+.said-text { margin: 0; font-family: var(--display); font-size: 1.5rem; line-height: 1.25; color: var(--leaf-ink); }
+.chit.said.fresh { animation: drop 420ms var(--spring); }
+.talk-btn.speaking { box-shadow: 0 0 0 6px color-mix(in srgb, var(--marigold) 45%, transparent); }
+.help-row { margin-top: 1rem; background: var(--paper); border-radius: var(--radius); padding: .5rem .9rem; }
+.help-row summary { cursor: pointer; font-weight: 700; color: var(--coffee); }
+.help-row ul { margin: .5rem 0 .3rem; padding-left: 1.1rem; }
+.help-row li { margin-bottom: .3rem; }
+
+/* ---- the board ---- */
+body.board-screen { background: var(--bg); }
+.board-wrap { max-width: 1500px; }
+
+.qcard { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.qcard header {
+  display: flex; align-items: center; gap: .7rem; flex-wrap: nowrap;
+  padding: .7rem .9rem .5rem; margin: 0;
+}
+.order-no {
+  font-family: var(--display); font-weight: 800; line-height: 1;
+  font-size: clamp(2.6rem, 13vw, 3.6rem); color: var(--leaf-ink);
+  font-variant-numeric: tabular-nums; flex: none;
+}
+.qmeta { display: flex; flex-direction: column; gap: .15rem; min-width: 0; margin-left: auto; text-align: right; }
+.qtag {
+  align-self: flex-end; background: var(--marigold); color: #3b2a20; font-weight: 800;
+  padding: .15rem .5rem; border-radius: 999px; font-size: .95rem; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.qtable { font-size: .82rem; color: var(--coffee-soft); }
+.qmeta .ago { font-size: .95rem; font-weight: 700; color: var(--coffee-soft); font-variant-numeric: tabular-nums; }
+.age-late .qmeta .ago { color: var(--chili); }
+
+.qcard .card-items { margin: 0; padding: .2rem .9rem .6rem; font-size: clamp(1.15rem, 4.6vw, 1.5rem); }
+.qcard .card-items li { align-items: baseline; padding: .32rem 0; }
+.qcard .card-items .q {
+  font-family: var(--display); font-weight: 800; font-size: 1.25em; min-width: 2ch;
+  color: var(--leaf-ink); font-variant-numeric: tabular-nums;
+}
+.qcard .card-items em { font-size: .62em; }
+
+.card-actions { margin-top: auto; padding: 0 .9rem .9rem; }
+.ready-btn { background: var(--leaf); color: var(--on-leaf); font-size: 1.1rem; min-height: 52px; }
+.done-btn { background: var(--leaf-dark); color: var(--on-leaf); font-size: 1.1rem; min-height: 52px; }
+
+/* Ready: the card turns turmeric and says so, so a cooked order is never missed. */
+.qcard.is-ready { border-top-color: var(--turmeric); background: var(--note); }
+.ready-flag {
+  margin: 0; padding: .3rem .9rem; background: var(--turmeric); color: #3b2a20;
+  font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: .95rem;
+}
+.qcard.flash { animation: call-flash 2.4s ease-out; }
+@keyframes call-flash {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  8% { box-shadow: 0 0 0 6px var(--marigold); }
+  40% { box-shadow: 0 0 0 3px var(--marigold); }
+}
+
+@media (min-width: 900px) {
+  .board { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+}
+/* Two cards across on a phone in landscape, one in portrait: never a sliver column. */
+@media (max-width: 899px) {
+  .board { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qcard.flash { animation: none; box-shadow: 0 0 0 4px var(--marigold); }
+  .chit.said.fresh { animation: none; }
+}

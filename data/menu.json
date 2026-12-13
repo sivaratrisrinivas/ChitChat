@@ -130,6 +130,13 @@
      "modifiers": ["extra chutney", "parcel"]},
     {"id": "mysore_bonda", "name": "Mysore Bonda", "price": 40, "category": "sweets_snacks",
      "sounds_like": ["mysore bonda", "bonda", "mysuru bonda", "ಮೈಸೂರು ಬೋಂಡಾ", "ಬೋಂಡಾ", "मैसूर बोंडा", "போண்டா", "மைசூர் போண்டா", "బోండా", "మైసూర్ బోండా"],
-     "modifiers": ["extra chutney", "parcel"]}
+     "modifiers": ["extra chutney", "parcel"]},
+
+    {"id": "chutney", "name": "Chutney", "price": 15, "category": "extras",
+     "sounds_like": ["chutney", "chatni", "chutni", "coconut chutney", "ಚಟ್ನಿ", "ಚಟ್ಟಣಿ", "चटनी", "சட்னி", "చట్నీ"],
+     "modifiers": ["extra", "parcel"]},
+    {"id": "sambar", "name": "Sambar", "price": 20, "category": "extras",
+     "sounds_like": ["sambar", "sambhar", "saambar", "sambaru", "kattu sambar", "ಸಾಂಬಾರ್", "ಸಾಂಬಾರು", "सांभर", "सांबर", "சாம்பார்", "కూర", "సాంబార్"],
+     "modifiers": ["extra", "parcel"]}
   ]
 }

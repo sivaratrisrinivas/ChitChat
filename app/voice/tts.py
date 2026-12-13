@@ -13,7 +13,7 @@ SPEAKERS = {"en-IN": "simran_en_customer", "hi-IN": "simran_hi_assistant", "kn-I
 
 async def synthesize(text: str, language_code: str = "en-IN") -> bytes:
     lang = language_code if language_code in SPEAKERS else "en-IN"
-    data = await post("tts", TTS_URL, timeout=30, json={
+    data = await post("tts", TTS_URL, json={
         "text": text[:2500],
         "language_code": lang,
         "model": TTS_MODEL,

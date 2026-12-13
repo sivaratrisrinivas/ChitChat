@@ -6,26 +6,26 @@
 <meta name="theme-color" content="#0b5a63">
 <title>ChitChat · Speak the order. Get the chit.</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z' fill='%23fbf8f1' stroke='%233b2a20' stroke-width='3'/><path d='M16 18h32M16 26h24' stroke='%230b6670' stroke-width='4'/></svg>">
-<link rel="stylesheet" href="/static/style.css?v=r8">
+<link rel="stylesheet" href="/static/style.css?v=r9">
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="/"><span data-logo></span>ChitChat</a>
   <span class="spacer"></span>
   <nav>
-    <a href="/waiter">Waiter</a>
-    <a href="/kitchen">Kitchen</a>
+    <a href="/">Talk</a>
+    <a href="/board">Board</a>
   </nav>
 </header>
 <div id="key-banner" class="key-banner" role="status">
-  <strong>Key not set</strong> · live voice is off. Add <code>SARVAM_API_KEY</code> to <code>.env</code>, or replay a sample order on the Waiter screen.
+  <strong>Key not set</strong> · live voice is off. Add <code>SARVAM_API_KEY</code> to <code>.env</code>, or replay a sample order on the Talk screen.
 </div>
 <main>
   <section class="hero">
     <figure class="hero-art">
-      <video class="hero-video" src="/static/brand/hero-loop.mp4?v=r8" poster="/static/brand/hero-poster.jpg?v=r8"
+      <video class="hero-video" src="/static/brand/hero-loop.mp4?v=r9" poster="/static/brand/hero-poster.jpg?v=r9"
         muted loop playsinline preload="metadata" disablepictureinpicture
-        aria-label="A waiter speaks an order; the words become a paper chit that rides a wire to the kitchen"></video>
+        aria-label="A cook speaks an order; the words become a paper chit that rides a wire to the board"></video>
       <button type="button" class="hero-toggle" aria-label="Play the animation" data-state="paused">
         <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
         <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
@@ -33,22 +33,22 @@
     </figure>
     <h1>ChitChat</h1>
     <p class="tagline">Speak the order. Get the chit.</p>
-    <p class="lede">Kannada, Tamil, Telugu, Hindi, English, mixed any way. <span style="white-space:nowrap">No handwritten slip.</span></p>
+    <p class="lede">Hands full of batter, phone propped by the tawa. Say the order, and the queue numbers itself. <span style="white-space:nowrap">No handwritten slip.</span></p>
   </section>
   <section class="screens">
-    <a class="chit screen-link" href="/waiter">
-      <h2>Waiter</h2>
-      <p>On the phone: say the table and the order, then send.</p>
-      <span class="btn block">Open waiter screen</span>
+    <a class="chit screen-link" href="/">
+      <h2>Talk</h2>
+      <p>Say an order to get the next number, or “fourteen ready” to call the customer.</p>
+      <span class="btn block">Open the Talk screen</span>
     </a>
-    <a class="chit screen-link" href="/kitchen">
-      <h2>Kitchen board</h2>
-      <p>On a tablet: chits arrive live, tap one when it's done.</p>
-      <span class="btn block secondary">Open kitchen board</span>
+    <a class="chit screen-link" href="/board">
+      <h2>Board</h2>
+      <p>Oldest order first, big enough to read from across the counter.</p>
+      <span class="btn block secondary">Open the Board</span>
     </a>
   </section>
 </main>
-<script src="/static/common.js?v=r8"></script>
+<script src="/static/common.js?v=r9"></script>
 <script>ChitChat.initChrome();</script>
 </body>
 </html>

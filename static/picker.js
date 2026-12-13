@@ -7,13 +7,13 @@
   const search = $("picker-search");
   const CAT_LABELS = {
     dosa: "Dosa", idli_vada: "Idli & vada", bath: "Bath", rice: "Rice",
-    meals: "Meals", beverages: "Drinks", sweets_snacks: "Sweets & snacks",
+    meals: "Meals", beverages: "Drinks", sweets_snacks: "Sweets & snacks", extras: "Chutney & sambar",
   };
 
   let target = null;      // index into state.unmatched, or null when adding a new item
   let category = "";      // "" = all
 
-  const W = () => window.ChitChatWaiter;
+  const W = () => window.ChitChatTalk;
   const items = () => W().menu().items;
 
   // Same normalisation on both sides, so "masal dose" finds "Masala Dosa" through sounds_like.
@@ -75,14 +75,12 @@
     const u = target == null ? null : state.unmatched[target];
     const qty = u ? u.qty : 1;
     // Same item already on the ticket with no notes: add to it instead of a second line.
-    const same = state.lines.find(l => l.item_id === itemId && !l.modifiers.length && !l.flag);
+    const same = state.lines.find(l => l.item_id === itemId && !l.modifiers.length);
     if (same) same.qty = Math.min(20, same.qty + qty);
     else state.lines.push({ item_id: itemId, heard_as: u ? u.heard_as : "", qty, modifiers: [], fixed: true });
     if (u) state.unmatched.splice(target, 1);
-    state.readBack = false;
     sheet.close();
     renderTicket();
-    W().maybeAutoReadback();
     const name = menuById()[itemId].name;
     toast(u ? `“${u.heard_as}” is now ${name} ×${qty}` : `Added ${name}`);
   }

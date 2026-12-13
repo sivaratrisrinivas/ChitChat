@@ -17,6 +17,10 @@ STT_MODEL = "saaras:v4"
 CHAT_MODEL = "sarvam-105b"
 TTS_MODEL = "bulbul:v4-flash"
 
+# A shared venue network (500 teams) is slow. Eight seconds, then we give up and say so,
+# rather than leaving the cook holding a button that never answers.
+TIMEOUT = 8.0
+
 log = logging.getLogger("chitchat.sarvam")
 
 
@@ -25,17 +29,26 @@ class SarvamError(RuntimeError):
         super().__init__(f"{where} failed ({status}): {detail[:300]}")
         self.where, self.status, self.detail = where, status, detail
 
+    @property
+    def timed_out(self) -> bool:
+        return self.status is None
+
 
 def headers() -> dict:
     return {"api-subscription-key": sarvam_key()}
 
 
-async def post(where: str, url: str, timeout: float, **kwargs) -> dict:
+async def post(where: str, url: str, timeout: float | None = None, **kwargs) -> dict:
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        async with httpx.AsyncClient(timeout=timeout or TIMEOUT) as client:
             r = await client.post(url, headers=headers(), **kwargs)
+    except httpx.TimeoutException as e:
+        raise SarvamError(where, None, f"timed out after {timeout or TIMEOUT:.0f}s") from e
     except httpx.HTTPError as e:
         raise SarvamError(where, None, repr(e)) from e
     if r.status_code >= 400:
         raise SarvamError(where, r.status_code, r.text)
-    return r.json()
+    try:
+        return r.json()
+    except ValueError as e:
+        raise SarvamError(where, r.status_code, "reply was not JSON") from e

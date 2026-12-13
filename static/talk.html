@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5a63">
+<title>ChitChat · Talk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z' fill='%23fbf8f1' stroke='%233b2a20' stroke-width='3'/><path d='M16 18h32M16 26h24' stroke='%230b6670' stroke-width='4'/></svg>">
+<link rel="stylesheet" href="/static/style.css?v=r9">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span data-logo></span>ChitChat</a>
+  <span class="spacer"></span>
+  <nav>
+    <a href="/" aria-current="page">Talk</a>
+    <a href="/board">Board</a>
+  </nav>
+</header>
+<main class="narrow talk-screen">
+  <section class="talk">
+    <button id="talk" class="talk-btn" type="button" disabled aria-describedby="talk-hint">
+      <span class="level" aria-hidden="true"></span>
+      <span class="mic" aria-hidden="true"></span>
+      <span id="talk-label">Hold to talk</span>
+    </button>
+    <p id="talk-hint" class="muted small center">Checking voice…</p>
+  </section>
+
+  <section class="heard-line" id="transcript-panel" hidden aria-label="What was heard">
+    <audio id="sample-audio" controls hidden></audio>
+    <p id="transcript" class="transcript"></p>
+    <span class="tag tag-scripted" id="source-tag" hidden>scripted</span>
+  </section>
+
+  <!-- What the phone just said back, in words, for a noisy kitchen. -->
+  <section id="said" class="chit said" hidden aria-live="polite">
+    <h2 id="said-title">Said</h2>
+    <p id="said-text" class="said-text"></p>
+  </section>
+
+  <!-- An order with a word the menu doesn't have: tap to fix, then it queues. -->
+  <section id="ticket" class="chit ticket" hidden aria-live="polite">
+    <h2 id="ticket-title">Fix and queue</h2>
+    <ul id="lines" class="lines"></ul>
+    <ul id="unmatched" class="lines"></ul>
+    <button id="add-item" class="add-item" type="button">+ Add an item</button>
+    <ul id="corrections" class="notes"></ul>
+    <div class="actions">
+      <p id="action-hint" class="small center"></p>
+      <button id="confirm" class="btn block send-btn" type="button">Queue this order</button>
+    </div>
+  </section>
+
+  <details class="sample-row" id="sample-row">
+    <summary>Replay a sample order</summary>
+    <div class="row">
+      <select id="sample" aria-label="Sample order"><option value="">Loading samples…</option></select>
+      <button id="replay" class="btn secondary small" type="button">Replay</button>
+    </div>
+  </details>
+
+  <details class="help-row">
+    <summary>What you can say</summary>
+    <ul class="small">
+      <li><strong>An order:</strong> “two idli, one vada” · “rendu idli, ondu vada” · “do masala dosa”</li>
+      <li><strong>Ready:</strong> “fourteen ready” · “14 ready” · “next” (calls the oldest waiting order)</li>
+      <li><strong>Done:</strong> “fourteen done” · <strong>Cancel:</strong> “cancel fourteen” · <strong>Repeat:</strong> “repeat fourteen”</li>
+      <li>Numbers work as digits, as English words up to fifty, and in Kannada, Tamil, Telugu and Hindi.</li>
+    </ul>
+  </details>
+
+  <dialog id="picker" class="picker" aria-labelledby="picker-title">
+    <div class="picker-head">
+      <p id="picker-title">Pick an item</p>
+      <button type="button" class="x" data-close aria-label="Close">✕</button>
+    </div>
+    <div id="picker-suggest" hidden>
+      <p class="picker-label">Did you mean</p>
+      <ul id="picker-suggest-list" class="pick-list suggest"></ul>
+    </div>
+    <input id="picker-search" type="search" placeholder="Search: dosa, coffee, kesari…" autocomplete="off" aria-label="Search the menu">
+    <div id="picker-cats" class="cats" role="group" aria-label="Menu category"></div>
+    <ul id="picker-list" class="pick-list"></ul>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</main>
+<script src="/static/common.js?v=r9"></script>
+<script src="/static/talk.js?v=r9"></script>
+<script src="/static/voice.js?v=r9"></script>
+<script src="/static/picker.js?v=r9"></script>
+</body>
+</html>

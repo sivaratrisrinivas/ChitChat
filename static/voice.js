@@ -1,8 +1,9 @@
-// Hold-to-talk: record with MediaRecorder while the button is held, upload, then parse.
+// Hold-to-talk: record with MediaRecorder while the button is held, upload, then hand the
+// words to the Talk screen, which decides whether they are a new order or a queue command.
 (() => {
   const $ = id => document.getElementById(id);
   const btn = $("talk"), label = $("talk-label"), hint = $("talk-hint");
-  const MAX_MS = 28000, MIN_MS = 500;   // Sarvam's sync limit is 30 s per clip
+  const MAX_MS = 28000, MIN_MS = 400;   // Sarvam's sync limit is 30 s per clip
   let rec = null, chunks = [], stream = null, startedAt = 0, tick = null, stopTimer = null, busy = false;
 
   // A ring behind the button breathes with the waiter's voice: proof it is hearing them.
@@ -54,7 +55,7 @@
   async function start(e) {
     e.preventDefault();
     if (busy || rec || btn.disabled) return;
-    const W = window.ChitChatWaiter;
+    const W = window.ChitChatTalk;
     try {
       stream = stream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch (err) {
@@ -85,7 +86,7 @@
   }
 
   async function upload() {
-    const W = window.ChitChatWaiter;
+    const W = window.ChitChatTalk;
     const held = Date.now() - startedAt;
     const type = rec.mimeType || "audio/webm";
     rec = null;
@@ -97,9 +98,8 @@
     form.append("audio", new Blob(chunks, { type }), `order.${ext(type)}`);
     try {
       const r = await ChitChat.api("/api/transcribe", { method: "POST", body: form });
-      // Parse the raw words (not Dictate's cleaned text) so self-corrections stay visible.
-      await W.showTranscript(r.transcript, "voice", r.engine || "live");
-      await W.parseTranscript();
+      // The raw words go to /api/say, which decides: queue command, or a new order.
+      await W.handle(r.transcript, "voice", r.engine || "live");
     } catch (err) {
       W.toast((err.data && err.data.detail) || "Couldn't hear that. Try again.", true);
     } finally {

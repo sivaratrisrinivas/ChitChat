@@ -10,6 +10,7 @@ from . import db
 from .config import STATIC_DIR, key_set
 from .menu import get_menu
 from .parser_rules import detect_language, parse
+from .queue_commands import order_readback
 from .routes_api import router, ws_router
 from .samples import load_samples
 from .validate import check_ticket
@@ -18,14 +19,18 @@ log = logging.getLogger("chitchat")
 
 
 def seed_board():
-    """On first start, put 3 open sample tickets on the board so it isn't empty."""
+    """On first start, put 2 open orders on the board so the cook sees a working queue."""
     if db.count_orders():
         return
-    for minutes_ago, sample in zip((9, 5, 2), list(load_samples().values())[:3]):
+    for minutes_ago, sample in zip((9, 4), list(load_samples().values())[:2]):
         ticket = check_ticket(parse(sample["transcript"], sample["table"]), sample["table"])
         if ticket["items"]:
-            db.create_order(ticket["table"] or 1, ticket["items"], sample["transcript"],
-                            detect_language(sample["transcript"]), "sample", db.now_iso(minutes_ago))
+            db.create_order(ticket["items"], table_no=ticket["table"], transcript=sample["transcript"],
+                            language=detect_language(sample["transcript"]), source="sample",
+                            created_at=db.now_iso(minutes_ago))
+    seeded = db.list_active(2)
+    for order in seeded:
+        log.warning("seeded %s", order_readback(order))
 
 
 @asynccontextmanager
@@ -51,11 +56,22 @@ def landing():
     return _page("index.html")
 
 
+@app.get("/talk", include_in_schema=False)
+def talk():
+    return _page("talk.html")
+
+
+@app.get("/board", include_in_schema=False)
+def board_page():
+    return _page("board.html")
+
+
+# The waiter/kitchen names from round 2 still resolve, so old links and screenshots work.
 @app.get("/waiter", include_in_schema=False)
 def waiter():
-    return _page("waiter.html")
+    return _page("talk.html")
 
 
 @app.get("/kitchen", include_in_schema=False)
 def kitchen():
-    return _page("kitchen.html")
+    return _page("board.html")

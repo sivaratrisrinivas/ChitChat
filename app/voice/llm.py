@@ -108,7 +108,7 @@ class SarvamChatParser:
             "response_format": {"type": "json_schema",
                                 "json_schema": {"name": "ticket", "strict": True, "schema": TICKET_SCHEMA}},
         }
-        data = await post("chat", CHAT_URL, timeout=30, json=body)
+        data = await post("chat", CHAT_URL, json=body)
         try:
             content = data["choices"][0]["message"]["content"] or ""
         except (KeyError, IndexError, TypeError) as e:

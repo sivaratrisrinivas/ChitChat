@@ -46,7 +46,7 @@ def menu_keyterms() -> str:
 
 
 async def dictate(audio: bytes, filename: str, content_type: str) -> dict:
-    data = await post("dictate", DICTATE_URL, timeout=40, files={"file": (filename, audio, content_type)}, data={
+    data = await post("dictate", DICTATE_URL, files={"file": (filename, audio, content_type)}, data={
         "language_code": "auto",
         "mode": "codemix",
         "vocabulary": menu_vocabulary(),
@@ -65,7 +65,7 @@ async def dictate(audio: bytes, filename: str, content_type: str) -> dict:
 
 
 async def saaras(audio: bytes, filename: str, content_type: str) -> dict:
-    data = await post("speech-to-text", STT_URL, timeout=40, files={"file": (filename, audio, content_type)}, data={
+    data = await post("speech-to-text", STT_URL, files={"file": (filename, audio, content_type)}, data={
         "model": STT_MODEL,
         "mode": "codemix",
         "language_code": "unknown",
