@@ -145,6 +145,22 @@ def conn() -> sqlite3.Connection:
     return _conn
 
 
+def _reset_connection() -> None:
+    """Throw the connection away and open a new one.
+
+    Used when the database file has gone missing or is locked: on a venue laptop the
+    file can be moved or held by another program, and the shop must keep taking orders.
+    """
+    global _conn
+    if _conn is not None:
+        try:
+            _conn.close()
+        except Exception:
+            pass
+        _conn = None
+    conn()
+
+
 # ---------------------------------------------------------------- orders
 
 def create_order(items: list[dict], table_no: int | None = None, tag: str = "", transcript: str = "",
@@ -155,6 +171,18 @@ def create_order(items: list[dict], table_no: int | None = None, tag: str = "", 
     The order and its items are written in one transaction: if a line is refused, the
     whole order is rolled back, so a half-written order never sits on the board.
     """
+    try:
+        return _create_order(items, table_no, tag, transcript, language, source,
+                              created_at, order_no, order_date)
+    except sqlite3.OperationalError:
+        # The database file was moved, deleted or locked: open it again and try once.
+        _reset_connection()
+        return _create_order(items, table_no, tag, transcript, language, source,
+                              created_at, order_no, order_date)
+
+
+def _create_order(items, table_no, tag, transcript, language, source,
+                  created_at, order_no, order_date) -> dict:
     with _lock:
         c = conn()
         day = order_date or service_date()
@@ -233,6 +261,14 @@ def set_status(order_id: int, status: str) -> dict | None:
         return None
     if status == "open":            # an older client's "reopen" means back to the queue
         status = "queued"
+    try:
+        return _set_status(order_id, status)
+    except sqlite3.OperationalError:
+        _reset_connection()
+        return _set_status(order_id, status)
+
+
+def _set_status(order_id: int, status: str) -> dict | None:
     with _lock:
         c = conn()
         cur = c.execute("UPDATE orders SET status = ? WHERE id = ?", (status, order_id))
