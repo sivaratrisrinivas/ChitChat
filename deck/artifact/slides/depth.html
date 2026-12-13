@@ -1,0 +1,28 @@
+<section id="depth" class="paper withfoot" data-transition="fade" style="gap:28px">
+<div class="head" style="gap:12px">
+<p class="eyebrow rise" style="--i:0">Technical depth and relevance</p>
+<h2 class="rise" style="--i:1">Speak → parse → number → announce</h2>
+</div>
+<div class="flow rise" style="--i:2">
+<div class="fstep"><b>He says</b><span>“one masala dosa less oil”</span></div>
+<div class="fstep"><b>We parse</b><span>rules first, in code</span></div>
+<div class="fstep"><b>It gets a number</b><span>Number 14, spoken back</span></div>
+<div class="fstep"><b>He says ready</b><span>“fourteen ready”</span></div>
+<div class="fstep"><b>The phone announces</b><span>“Number 14, ready”</span></div>
+</div>
+<div class="row cards rise" style="--i:3; gap:20px">
+<div class="card" style="padding:26px 28px; gap:10px"><h3 style="font-size:32px">Menu matching</h3><p style="font-size:26px">Fuzzy match over 43 dishes and their aliases. A word inside a dish name is not that dish.</p></div>
+<div class="card" style="padding:26px 28px; gap:10px"><h3 style="font-size:32px">Rule parser first</h3><p style="font-size:26px">The model only helps with words the rules miss. A note the rules read is ours.</p></div>
+<div class="card" style="padding:26px 28px; gap:10px"><h3 style="font-size:32px">Queue numbering</h3><p style="font-size:26px">Counts the shop's day, oldest first, and never loses an order.</p></div>
+</div>
+<div class="row cards rise" style="--i:4; gap:20px">
+<div class="card" style="padding:26px 28px; gap:10px"><h3 style="font-size:32px">Command parser</h3><p style="font-size:26px">Plain code, not the model: “fourteen ready”, “next”, “cancel fourteen”.</p></div>
+<div class="card" style="padding:26px 28px; gap:10px"><h3 style="font-size:32px">Number words</h3><p style="font-size:26px">Kannada, Telugu, Hindi and Tamil, plus English to fifty, in Latin or script.</p></div>
+<div class="card" style="padding:26px 28px; gap:10px"><h3 style="font-size:32px">Modifier parsing</h3><p style="font-size:26px">“less oil” stays with the dish it was said after, and is spoken back.</p></div>
+</div>
+<div class="honest rise" style="--i:5; padding:16px 28px">
+<p class="lead" style="font-size:25px">Every failure gets a spoken line: “Didn't hear, say again.” “Which number?” <b>Our test set: 7 code-mixed orders. Rules 7 / 7. The model alone: 4 / 7.</b></p>
+</div>
+<p class="source">Built in the repo: github.com/sivaratrisrinivas/ChitChat — menu matching, rule parser, code checks, transliteration, readback, queue numbering, command parser, the call-out, live board over WebSocket, SQLite.</p>
+<aside>Walk the flow across the top: he says the order, we parse it with rules first, it gets a number, he says ready, the phone announces it. Then the six things in the boxes, one breath each. Then the honesty line yourself, before they ask: every failure gets a spoken line, and the app never crashes. Then the number that matters: rules 7 out of 7, the model alone 4 out of 7. That is the point of the whole build.</aside>
+</section>
