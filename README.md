@@ -62,13 +62,15 @@ Sarvam gives us speech-to-text, a language model and a voice. Everything that ma
 
 **Commands are parsed in plain code, never by the model.** A misheard command that reached an LLM could cancel a stranger's order or call the wrong customer, so the command grammar is ours: a verb, a number, and a number in any of the four languages. A number past fifty is refused outright rather than shortened — "ninety nine" must not mark order nine ready. A command with no number asks "Which number?" instead of guessing.
 
-**Number words are ours.** The rule parser knows one, two, three in English to fifty, and one to ten in Kannada, Tamil, Telugu and Hindi, in Latin and in the original script, matched through the same transliterator the menu uses. The same tables drive both the order parser and the command parser.
+**The phone calls the customer.** When an order is called — by a voice command, by "next", or by a tap on the board — the spoken line travels with the update over the websocket and the board says it out loud. The words come from the server, not from a second copy of the wording in JavaScript, so a voice command and a tap say exactly the same thing. Sarvam speaks it; if Sarvam is slow or down, the browser's own voice says it instead. Only the phone that started the call speaks it, so two phones on the same queue do not call the customer twice.
+
+**Number words are ours.** The rule parser knows one, two, three in English to fifty, and one to ten in Kannada, Tamil, Telugu and Hindi, in Latin and in the original script, matched through the same transliterator the menu uses. The same tables drive both the order parser and the command parser. Digits are read as written, because a busy shop gets past fifty orders in a day.
 
 **Customisations are ours.** "One masala dosa less oil, two idli extra chutney, one vada parcel" binds each note to the dish it was said after. The known notes are a rule table — one list of "less"-words and one list of "oil"-words, crossed, so one rule covers four languages instead of four hand-written tables. A note we do not recognise is kept as free text on that item, never dropped: a dropped instruction is a wrong dish.
 
-**The rules parser is ours, and it runs first.** Every transcript goes through it before any model is asked. The model only runs if the rules leave words unplaced, and the ticket with fewer unplaced words wins. Prices, quantities and the final say on every item id are always in code.
+**The rules parser is ours, and it runs first.** Every transcript goes through it before any model is asked. The model only runs if the rules leave words unplaced, and the ticket with fewer unplaced words wins. Prices, quantities and the final say on every item id are always in code. The parser tries a note before a dish and before a correction marker, so "no chutney" reads as a note even though chutney is on the menu, and a quantity word is never swallowed as a note.
 
-**Every failure gets a spoken line.** "Didn't hear, say again." "Which number?" "Nothing waiting." "Number fourteen is not on the board." "Network slow. Say again." A Sarvam call times out after 8 seconds on a shared venue network and says so; the app never crashes and the queue never loses an order.
+**Every failure gets a spoken line.** "Didn't hear, say again." "Which number?" "Nothing waiting." "Number fourteen is not on the board." "Network slow. Say again." A Sarvam call times out after 8 seconds on a shared venue network and says so; the app never crashes and the queue never loses an order. A global handler turns anything that still slips through into a normal reply with words to say, and an order and its items are written in one transaction, so a refused line rolls the whole order back instead of leaving half an order on the board.
 
 **The board is ours.** WebSocket fan-out, a queue that survives a restart (SQLite, migrated in place with a backup of the old file), and a card layout sized for a phone propped next to a tawa rather than a desk.
 
@@ -174,4 +176,10 @@ Judges have no key, so the full flow runs without one:
 
 The five samples cover a Hinglish self-correction ("nahi, do"), a Kannada-script order with notes ("no onion", "parcel"), romanised Kannada with the quantity after the item, an item swapped mid-sentence, and two items that aren't on the menu, to show tap-to-fix. To add a real recorded order, create a new folder in `data/samples/` with the same three files plus `audio.webm`.
 
-Tests: `pip install -r requirements.txt pytest && pytest` checks the rule parser against every sample's expected ticket, plus Tamil and Telugu orders (real speech-to-text output and romanised forms), the order numbering, the migration of an older database, every queue command, and the number words in all four languages.
+Tests: `pip install -r requirements.txt pytest && pytest` checks the rule parser against every sample's expected ticket, plus Tamil and Telugu orders (real speech-to-text output and romanised forms), the order numbering, the migration of an older database, every queue command, the notes on each dish, and the number words in all four languages.
+
+There is also an off-script suite that runs against a **running server** and checks the things a cook says that are in no test set — a note on one dish only, two notes on two dishes, an unknown note kept, a dish not on the menu, silence, a number past fifty, a command with no number, and cancelling an order that is already gone. It needs no key, so the mentors can run it as well:
+
+```bash
+python scripts/offscript.py http://127.0.0.1:8000
+```
