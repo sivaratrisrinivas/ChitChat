@@ -78,65 +78,21 @@ Sarvam gives us speech-to-text, a language model and a voice. Everything that ma
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    subgraph phone["Cook's phone: / (Take order)"]
-        direction LR
-        talk["Hold to talk<br/>(MediaRecorder)"]
-        sample["Replay sample order<br/>(no key needed)"]
-        edit["Tap-to-fix red lines"]
-        rb["Speak the reply"]
-        confirm["Queue it"]
-        edit --> rb --> confirm
-    end
+<p align="center">
+  <img src="docs/architecture.svg" width="900" alt="Architecture: the phone, one Docker container with the rule parser and the command grammar in plain code, and Sarvam AI used only when a key is set">
+</p>
 
-    subgraph server["FastAPI, one Docker container"]
-        say["POST /api/say<br/>command or order?"]
-        transcribe["POST /api/transcribe"]
-        parse["POST /api/parse"]
-        commands["Command grammar<br/>plain code<br/>digits / EN 1-50 / KN TA TE HI 1-10"]
-        rules["Rule parser<br/>number words, corrections<br/>notes per dish, fuzzy menu match"]
-        checks["Code checks, no LLM<br/>item must be in menu.json<br/>qty 1-20, prices from menu"]
-        speak["POST /api/speak"]
-        orders["POST /api/orders<br/>PATCH /api/orders/{id}"]
-        db[("SQLite<br/>orders, order_items<br/>order_no per shop day")]
-        ws["WS /ws/board"]
-    end
+The order travels from left to right. The cook says it into the phone; plain code
+decides whether it was a command or an order; the rule parser reads it before any
+model is asked; code checks the ticket; the order takes the next number of the shop
+day and lands on the Queue, oldest first. When the cook says "fourteen ready", the
+phone announces it.
 
-    subgraph sarvam["Sarvam AI, only with SARVAM_API_KEY"]
-        stt["Dictate with menu vocabulary<br/>fallback: Saaras v4"]
-        llm["sarvam-105b<br/>JSON-schema parse"]
-        tts["Bulbul v4 TTS"]
-    end
+The model behind this diagram is the codebase itself: it is drawn from the
+[Celesketch model of this repo](https://www.celesketch.com/p/k8bhc3vjrgb9tdejdd5adb42925804ca),
+and `docs/architecture_svg.py` regenerates the picture from it.
 
-    subgraph board["Queue board: /board"]
-        cards["Live order cards<br/>Ready / Done"]
-    end
-
-    talk -- audio --> transcribe
-    transcribe -.-> stt
-    transcribe -- transcript --> say
-    sample -- saved transcript --> say
-    say --> commands
-    say --> parse
-    parse --> rules --> checks
-    parse -. words left over .-> llm -.-> checks
-    checks -- ticket --> edit
-    rb --> speak -.-> tts
-    confirm --> orders
-    orders --> db
-    orders --> ws -- live push --> cards
-    cards -- Ready / Done --> orders
-
-    classDef ai fill:#fff4d6,stroke:#e0a526,stroke-dasharray:4 3,color:#5a3a22
-    classDef code fill:#e3eedb,stroke:#2f6b2f,color:#1f4a1f
-    classDef ui fill:#fbf8f1,stroke:#5a3a22,color:#2a1d14
-    class stt,llm,tts ai
-    class say,transcribe,parse,commands,rules,checks,speak,orders,db,ws code
-    class talk,sample,edit,rb,confirm,cards ui
-```
-
-Solid arrows run with no key. Dashed arrows and yellow boxes are the Sarvam paths, used only when a key is set. If a Sarvam call fails, the app falls back to the rules ticket or to the browser's voice.
+Solid arrows run with no key. Dashed arrows and the yellow box are the Sarvam paths, used only when a key is set. If a Sarvam call fails, the app falls back to the rules ticket or to the browser's voice.
 
 - **Backend:** Python 3.11, FastAPI, Uvicorn, SQLite (standard library), `rapidfuzz` for menu matching, `httpx` for Sarvam calls.
 - **Frontend:** plain HTML, vanilla JS and one CSS file, served by FastAPI. No build step.
