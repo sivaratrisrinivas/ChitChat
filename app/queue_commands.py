@@ -41,6 +41,11 @@ _EN_UNITS = {_ONES[_n]: _n for _n in range(1, 10)}
 _EN_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
             "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
 
+# Spoken words are understood to fifty, as the brief asks. Digits go further: a busy
+# shop gets past fifty orders in a day, and "62" must still reach order 62.
+_MAX_ORDER = 50
+_MAX_DIGIT = 999
+
 # Kannada, Tamil, Telugu and Hindi 1-10, on top of the tables the order parser uses.
 _INDIAN_LIMIT = 10
 _NUMBER_WORDS: dict[str, int] = {}
@@ -63,7 +68,10 @@ def number_in(text: str) -> int | None:
     """The order number in a phrase, whatever language it was said in.
 
     Returns None when nothing is said, when the words are not numbers, and when the
-    number is past the queue's fifty: calling the wrong order is worse than asking again.
+    number is past the limit: calling the wrong order is worse than asking again.
+
+    Spoken words are understood up to fifty, as the brief asks. Digits are read as
+    written, because a busy shop gets past fifty orders in a day.
     """
     # Split on whitespace, without a \b: in Kannada, Tamil, Telugu and Devanagari the
     # vowel signs are separate characters, and Python's \w drops those marks.
@@ -71,11 +79,11 @@ def number_in(text: str) -> int | None:
     for i, word in enumerate(words):
         if word.isdigit():
             value = int(word)
-            return value if 1 <= value <= _MAX_ORDER else None
+            return value if 1 <= value <= _MAX_DIGIT else None
         if word in _NUMBER_WORDS:
             return _NUMBER_WORDS[word]
         if word in _EN_TENS:
-            # "twenty one" folds to 21; "ninety nine" is past the queue, so it is refused
+            # "twenty one" folds to 21; "ninety nine" is past the limit, so it is refused
             # rather than falling through to the "nine" inside it.
             following = words[i + 1] if i + 1 < len(words) else ""
             value = _EN_TENS[word] + _EN_UNITS.get(following, 0)
@@ -92,11 +100,12 @@ _QTY_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7:
 
 
 def spoken_number(n: int) -> str:
-    """How a number is written out for speech: 14 -> fourteen, 47 -> forty seven, 30 -> thirty."""
+    """How a number is written out for speech: 14 -> fourteen, 47 -> forty seven, 62 -> sixty two."""
     if n in _QTY_WORDS:
         return _QTY_WORDS[n]
     tens, units = divmod(n, 10)
-    word = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty"}.get(tens)
+    word = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty",
+            6: "sixty", 7: "seventy", 8: "eighty", 9: "ninety"}.get(tens)
     if word:
         return f"{word} {_QTY_WORDS[units]}" if units else word
     return str(n)

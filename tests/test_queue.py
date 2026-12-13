@@ -65,12 +65,20 @@ def test_up_to_fifty_in_english():
     assert number_in("sixty") is None
 
 
-@pytest.mark.parametrize("text", ["ninety nine ready", "sixty ready", "hundred ready", "99 ready"])
+@pytest.mark.parametrize("text", ["ninety nine ready", "sixty ready", "hundred ready"])
 def test_a_number_past_fifty_is_refused_not_shortened(text):
     # The dangerous case: "ninety nine" must not fall through to the "nine" inside it and
     # mark order 9 ready. Refusing is right; guessing wrong calls a stranger's order.
+    # Spoken words stop at fifty, as the brief asks.
     assert number_in(text) is None
     assert parse_command(text)["kind"] == "ask_number"
+
+
+def test_digits_go_past_fifty():
+    # A busy shop gets past fifty orders in a day, so a digit is read as written.
+    assert number_in("62 ready") == 62
+    assert number_in("99") == 99
+    assert parse_command("62 ready")["number"] == 62
 
 
 # ---------------------------------------------------------------- commands
