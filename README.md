@@ -13,8 +13,8 @@ Built for *India Runs on Voice* (Scaler x Wispr Flow), theme: Livelihoods and sm
 **Demo video (2 min):** <https://youtu.be/iHZZYMTATZc> · **Try it live (sample mode, no install):** <https://chitchat-0jhx.onrender.com>, open Take order, pick a sample order, press Replay; open Queue in a second tab to see it arrive.
 
 <p align="center">
-  <img src="docs/waiter-ticket.png" width="260" alt="Take order screen: the spoken order as an editable ticket, with the 'nahi, do' correction noted">
-  <img src="docs/kitchen.png" width="560" alt="Queue board: live order cards with Ready and Done buttons">
+  <img src="docs/take-order.png" width="300" alt="Take order screen: the spoken order as an editable ticket, with the 'nahi, do' correction noted">
+  <img src="docs/queue.png" width="560" alt="Queue board: live order cards with the notes under each dish and Ready buttons">
 </p>
 
 ## Quickstart
@@ -44,13 +44,13 @@ The header pill changes from **sample mode** to **live voice**, and the **Hold t
 | Screen | For | What it does |
 |---|---|---|
 | `/` | anyone | Two lines about the product, links to both screens, and a **Key not set** banner when there's no key. |
-| `/` (Take order) | the cook's phone | One **Hold to talk** button for everything. Say an order ("two idli, one vada") and it joins the queue with the next number, read back aloud. Say a command — "fourteen ready", "next", "fourteen done", "cancel fourteen", "repeat fourteen" — and the phone does it and says the reply. Numbers work as digits, as English words to fifty, and 1–10 in Kannada, Tamil, Telugu and Hindi. Notes are spoken per dish ("one masala dosa less oil"). A word that is not on the menu is spoken back and offered for a tap to fix. The **Replay sample order** dropdown shows without a key, or with `?demo` once a key is set. |
+| `/talk` (Take order) | the cook's phone | One **Hold to talk** button for everything. Say an order ("two idli, one vada") and it joins the queue with the next number, read back aloud. Say a command — "fourteen ready", "next", "fourteen done", "cancel fourteen", "repeat fourteen" — and the phone does it and says the reply. Numbers work as digits, as English words to fifty, and 1–10 in Kannada, Tamil, Telugu and Hindi. Notes are spoken per dish ("one masala dosa less oil"). A word that is not on the menu is spoken back and offered for a tap to fix. The **Replay sample order** dropdown shows without a key, or with `?demo` once a key is set. |
 | `/board` (Queue) | the cook's phone, propped up | The order cards over WebSocket, oldest first, the order number the biggest thing on the card so it reads from across the counter. Each card shows the items, the notes under each item, and how long it has waited. **Ready** calls the customer, **Done** clears it, and a ready card turns turmeric and flashes. |
 
 The old paths `/waiter` and `/kitchen` still resolve, so older links and screenshots keep working.
 
 <p align="center">
-  <img src="docs/waiter-unmatched.png" width="260" alt="Two red lines for words that aren't on the menu">
+  <img src="docs/tap-to-fix.png" width="260" alt="A word that is not on the menu, in red, offered for a tap to fix">
   <img src="docs/picker.png" width="260" alt="Tap-to-fix picker: search and menu categories">
 </p>
 
