@@ -70,6 +70,29 @@ def test_the_registry_covers_the_mentioned_notes():
         assert canon in set(KNOWN_MODIFIERS.values())
 
 
+@pytest.mark.parametrize("phrase,canon", [
+    ("less chutney", "less chutney"),
+    ("extra sambar", "extra sambar"),
+    ("no onion", "no onion"),
+    ("less sugar", "less sugar"),
+    ("no sugar", "no sugar"),
+])
+def test_a_how_word_in_front_of_something_on_the_menu(phrase, canon):
+    # The brief lists "less oil" and "extra chutney" by name, but a cook says "less
+    # chutney" and "extra sambar" just as easily. These must not be dropped.
+    assert KNOWN_MODIFIERS[phrase] == canon
+
+
+def test_a_note_the_brief_did_not_list_is_not_dropped():
+    # "less chutney" is not one of the notes the brief names, but it was being dropped
+    # on the floor. A dropped instruction is a wrong dish, so it must be kept.
+    assert notes_of("two idli less chutney") == [("idli", ["less chutney"])]
+    assert notes_of("two idli less chutney, one masala dosa extra oil") == [
+        ("idli", ["less chutney"]),
+        ("masala_dosa", ["extra oil"]),
+    ]
+
+
 # ---------------------------------------------------------------- binding to the item
 
 def test_each_note_goes_to_its_own_item():

@@ -116,7 +116,23 @@ def _build_registry() -> dict[str, str]:
     for (how, word), canon in AMBIGUOUS_BY_HOW.items():
         table[f"{how} {word}"] = canon
         table[f"{word} {how}"] = canon
+    # "less chutney" and "extra sambar": a how-word in front of something the cook can
+    # ask for. The brief lists a few of these by name, but a cook says them about
+    # anything on the menu, so the rule covers every one of them.
+    for how_words, canon_how in ((LESS, "less"), (EXTRA, "extra"), (NO, "no")):
+        for how in how_words:
+            for thing in _menu_things():
+                table.setdefault(f"{how} {thing}", f"{canon_how} {thing}")
+                table.setdefault(f"{thing} {how}", f"{canon_how} {thing}")
     return table
+
+
+def _menu_things() -> list[str]:
+    """The things a cook can ask for less of, more of, or none of."""
+    things: list[str] = []
+    for group in (ONION, CHUTNEY, SAMBAR, SPICY, SUGAR, OIL, GHEE, BUTTER, SAGU):
+        things.extend(group)
+    return things
 
 
 KNOWN_MODIFIERS: dict[str, str] = _build_registry()
