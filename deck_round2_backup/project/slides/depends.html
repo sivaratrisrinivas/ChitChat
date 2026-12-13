@@ -1,0 +1,19 @@
+<section id="depends" class="paper withfoot" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">What it depends on</p>
+<h2 class="rise" style="--i:1">Every AI part has a way out</h2>
+</div>
+<table class="rise" style="--i:2">
+<tr><th style="width:20%">Part</th><th style="width:38%">Today</th><th style="width:42%">If it gets costly or stops</th></tr>
+<tr><td>Speech to text</td><td>Sarvam Dictate (Saaras), menu as vocabulary</td><td>Another hosted STT, or AI4Bharat IndicConformer in our container</td></tr>
+<tr><td>Order parsing</td><td>Rules and menu matching in code; Sarvam-105b only assists</td><td>Rules alone: already how the app runs with no key</td></tr>
+<tr><td>Readback</td><td>Sarvam Bulbul voice</td><td>The phone’s built-in voice, free</td></tr>
+<tr><td>The app</td><td>One Docker container: FastAPI and SQLite</td><td>Runs on a laptop or any small server</td></tr>
+</table>
+<div class="callout rise" style="--i:3">
+<p class="big" style="white-space:nowrap">≈ ₹17</p>
+<p>a day per restaurant for speech to text (about ₹500 a month): 200 orders × 10 s ≈ 33 min of audio, at Sarvam’s published ₹30 per hour. Our estimate: less than a third of one ₹55 double-egg dosa.</p>
+</div>
+<p class="source">Price: Sarvam API pricing page, speech to text ₹30/hour, billed per second (checked 28 Nov 2026).</p>
+<aside>Seventeen rupees a day. Less than a third of one double-egg dosa. The order flow never depends on one vendor: the rules parser, the phone's voice and the queue board all run without any AI. Replace 10 s with the measured average once real clips are recorded.</aside>
+</section>
