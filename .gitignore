@@ -5,3 +5,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+
+# Deck build: the slide PNGs are for review, the PDF and PPTX are the deliverables.
+deck/slide*.png
+deck/deck.html
