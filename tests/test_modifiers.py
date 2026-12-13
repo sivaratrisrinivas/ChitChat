@@ -151,6 +151,21 @@ def test_a_quantity_word_is_never_a_note():
     assert got == [("plain_dosa", 2, []), ("curd_rice", 1, []), ("tea", 4, ["no sugar"])]
 
 
+def test_a_note_glued_to_a_dish_is_not_lost():
+    # The speech-to-text sometimes runs a note into the dish after it. A note that is
+    # glued on is a note that is lost, and a lost note is a wrong dish.
+    assert notes_of("one masala dosa EXTRAOil") == [("masala_dosa", ["extra oil"])]
+    assert notes_of("one idli NOChutney") == [("idli", ["no chutney"])]
+
+
+def test_a_word_that_merely_starts_like_a_note_is_left_alone():
+    # "chakkera" (Tamil for sugar) must not be cut into "chakker" and "a", and
+    # "chutney" must not be cut into "chut" and "ney" (the Tamil word for ghee).
+    assert notes_of("one idli no chutney") == [("idli", ["no chutney"])]
+    got = lines(check_ticket(parse("table moodu, dosa rendu, perugu annam okati, tea naalugu chakkera vaddu"), None))
+    assert got == [("plain_dosa", 2, []), ("curd_rice", 1, []), ("tea", 4, ["no sugar"])]
+
+
 def test_a_quantity_word_is_never_free_text():
     got = lines(check_ticket(parse("thayir sadam rendu parcel"), None))
     assert got == [("curd_rice", 2, ["parcel"])]

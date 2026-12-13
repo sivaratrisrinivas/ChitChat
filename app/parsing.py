@@ -38,6 +38,26 @@ def _needs_ai(raw: dict, ticket: dict) -> bool:
     return bool(ticket["unmatched"] or raw.get("unknown") or not ticket["items"])
 
 
+def _keeps_our_notes(ours: list[dict], theirs: list[dict]) -> bool:
+    """True when the AI ticket did not change a note the rules understood.
+
+    A note is a precise instruction - "less chutney" and "no chutney" are opposite
+    dishes - and the rules read it from a fixed table. The model is good at placing a
+    dish the rules missed, but it is not allowed to rewrite what the cook said about
+    one. When the two disagree on a note, ours stands.
+
+    A dish we found with no note at all is left open: the model may add one.
+    """
+    their_notes = {line["item_id"]: tuple(sorted(line.get("modifiers", []))) for line in theirs}
+    for line in ours:
+        ours_notes = tuple(sorted(line.get("modifiers", [])))
+        if not ours_notes:
+            continue                        # we had no note; the model may add one
+        if their_notes.get(line["item_id"]) != ours_notes:
+            return False
+    return True
+
+
 async def parse_transcript(transcript: str, table: int | None) -> dict:
     raw = parser_rules.parse(transcript, table)
     ticket, parser = check_ticket(raw, table), "rules"
@@ -50,7 +70,11 @@ async def parse_transcript(transcript: str, table: int | None) -> dict:
             ai_ticket["table"] = ai_ticket["table"] or ticket["table"]
             better = (len(ai_ticket["unmatched"]) < len(ticket["unmatched"])
                       or (not ticket["items"] and ai_ticket["items"]))
-            if better:
+            if better and not _keeps_our_notes(ticket["items"], ai_ticket["items"]):
+                # The model rewrote a note the rules understood. Ours stands: a note
+                # the cook gave is not the model's to change.
+                parser = "rules (AI disagreed on a note)"
+            elif better:
                 ticket, parser = ai_ticket, llm.name
             else:
                 parser = "rules (AI checked)"

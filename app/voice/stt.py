@@ -54,9 +54,16 @@ async def dictate(audio: bytes, filename: str, content_type: str) -> dict:
                                        "in Kannada, Tamil, Telugu, Hindi and English. Quantities, dish names, "
                                        "and changes like 'nahi, do', 'illa, rendu' or 'kaadu, moodu'."}),
     })
+    # Sarvam sends two texts: "transcript" is the raw speech, and "text" is the same
+    # speech with punctuation and spacing put in. "Masala DosaExtra OIL" becomes
+    # "Masala Dosa, extra oil.", which is the difference between a dish with a note and
+    # a dish the parser cannot place. We parse the clean one.
+    clean = (data.get("text") or "").strip()
+    raw = (data.get("transcript") or "").strip()
     return {
-        "transcript": data.get("transcript") or data.get("text") or "",
-        "clean_text": data.get("text") or "",
+        "transcript": clean or raw,
+        "raw_transcript": raw,
+        "clean_text": clean,
         "language": data.get("language_code") or "",
         "engine": "sarvam-dictate",
         "vocab_fixes": data.get("corrections") or [],

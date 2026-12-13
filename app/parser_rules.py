@@ -19,6 +19,24 @@ from .menu import MATCH_THRESHOLD, get_menu, match_key, normalize
 from .modifiers import KNOWN_MODIFIERS, merge_free_notes, note_key
 from .translit import to_latin
 
+# The note words worth cutting out of a word the speech-to-text glued together.
+# Only the "how much" words and the one-slot notes: they are short, they are common,
+# and they are the ones the speech-to-text runs into the dish next to.
+_GLUED_NOTE_WORDS = ("oil", "ghee", "onion", "chutney", "sambar", "sugar", "spicy",
+                     "butter", "sagu", "chakker", "chattani", "chutni", "chatni",
+                     "tel", "tela", "ney", "gariyaada", "kaaram")
+_GLUED_HOW_ALL = ("extra", "less", "no", "without", "kam", "kama", "kammi", "kadime",
+                   "thotu", "takkuva", "kodim", "jyaada", "jyaadaa", "zyada", "hechchu",
+                   "ekkuva", "kootu", "viriya", "nahi", "nahiin", "nahin", "beda",
+                   "venam", "vendaam", "vaddu", "raadu", "thadimbe", "bina", "binaa")
+_GLUED_ONE_SLOT = ("crispy", "soft", "parcel", "strong", "light", "hot", "cold")
+
+# A word is only cut out of a glued word when the other half is a word we know, so
+# "ExtraOil" is split but "Extraordinary" is left alone.
+_GLUED_SPLIT_WORDS = tuple(dict.fromkeys(
+    _GLUED_HOW_ALL + _GLUED_ONE_SLOT + _GLUED_NOTE_WORDS
+))
+
 # ---------------------------------------------------------------- vocabulary
 
 NUMBERS_EN = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
@@ -103,6 +121,48 @@ class Event:
     tokens: list[str] = field(default_factory=list)   # the words of a MOD, for free text
 
 
+def _split_glued(token: str) -> list[str]:
+    """Split a word the speech-to-text glued together: "EXTRAOil" -> ["extra", "oil"].
+
+    Speech-to-text sometimes runs a note into the dish after it ("Masala Dosa EXTRAOil")
+    or the dish into the note before it ("extraOil masala dosa"). A note that is glued
+    on is a note that is lost, so the known note words are cut out of the middle of a
+    word. Only the note words are used, so a word that merely contains a dish name is
+    left alone.
+    """
+    if len(token) < 5:
+        return [token]
+    # A word we already know is left alone: "chutney" must not be cut into
+    # "chut" and "ney", because "ney" is the Tamil word for ghee.
+    if token in _GLUED_SPLIT_WORDS or _looks_like_a_word(token):
+        return [token]
+    for word in _GLUED_SPLIT_WORDS:
+        if word == token:
+            continue
+        # The note word sits at the start of the glued word: "EXTRAOil" -> "extra" + "Oil".
+        if token.startswith(word):
+            rest = token[len(word):]
+            if rest and (rest in _GLUED_SPLIT_WORDS or _looks_like_a_word(rest)):
+                return [word, rest]
+        # The note word sits at the end: "MasalaDosaExtra" -> "MasalaDosa" + "extra".
+        if token.endswith(word):
+            rest = token[:-len(word)]
+            if len(rest) >= 3 and (rest in _GLUED_SPLIT_WORDS or _looks_like_a_word(rest)):
+                return [rest, word]
+    return [token]
+
+
+def _looks_like_a_word(text: str) -> bool:
+    """True when a piece of text is a whole word we recognise, not a fragment.
+
+    A letter or two is never a word: "a" fuzzy-matches "tea", and "chakkera" would
+    then be cut into "chakker" and "a".
+    """
+    if len(text) < 3:
+        return False
+    return bool(get_menu().best_match(text)[0]) or text in _GLUED_SPLIT_WORDS
+
+
 def _tokenize(transcript: str) -> tuple[list[list[str]], int | None]:
     text = (transcript or "").lower()
     for pat in STRIP_PHRASES:
@@ -125,6 +185,12 @@ def _tokenize(transcript: str) -> tuple[list[list[str]], int | None]:
                 continue
         toks.append(raw[i])
         i += 1
+
+    # Cut a note out of a word it was glued to.
+    split: list[str] = []
+    for t in toks:
+        split.extend(_split_glued(t))
+    toks = split
 
     segments, cur = [], []
     for t in toks:
