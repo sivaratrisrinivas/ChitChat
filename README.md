@@ -68,7 +68,7 @@ Sarvam gives us speech-to-text, a language model and a voice. Everything that ma
 
 **Customisations are ours.** "One masala dosa less oil, two idli extra chutney, one vada parcel" binds each note to the dish it was said after. The known notes are a rule table — one list of "less"-words and one list of "oil"-words, crossed, so one rule covers four languages instead of four hand-written tables. A note we do not recognise is kept as free text on that item, never dropped: a dropped instruction is a wrong dish.
 
-**The rules parser is ours, and it runs first.** Every transcript goes through it before any model is asked. The model only runs if the rules leave words unplaced, and the ticket with fewer unplaced words wins. Prices, quantities and the final say on every item id are always in code. The parser tries a note before a dish and before a correction marker, so "no chutney" reads as a note even though chutney is on the menu, and a quantity word is never swallowed as a note.
+**The rules parser is ours, and it runs first.** Every transcript goes through it before any model is asked. The model only runs if the rules leave words unplaced, and the ticket with fewer unplaced words wins. Prices, quantities and the final say on every item id are always in code. The parser tries a note before a dish and before a correction marker, so "no chutney" reads as a note even though chutney is on the menu, and a quantity word is never swallowed as a note. A note the rules understood is ours: the model may place a dish we missed and may add a note to a dish that had none, but it may not rewrite what the cook said about a dish — "less chutney" and "no chutney" are opposite dishes. We parse Sarvam's cleaned-up text, not its raw transcript, and we cut a note out of a word the speech-to-text glued it to, so "Masala Dosa EXTRAOil" keeps its "extra oil".
 
 **Every failure gets a spoken line.** "Didn't hear, say again." "Which number?" "Nothing waiting." "Number fourteen is not on the board." "Network slow. Say again." A Sarvam call times out after 8 seconds on a shared venue network and says so; the app never crashes and the queue never loses an order. A global handler turns anything that still slips through into a normal reply with words to say, and an order and its items are written in one transaction, so a refused line rolls the whole order back instead of leaving half an order on the board.
 
@@ -182,4 +182,25 @@ There is also an off-script suite that runs against a **running server** and che
 
 ```bash
 python scripts/offscript.py http://127.0.0.1:8000
+```
+
+Three more checks run against a running server:
+
+```bash
+# every phrase we show in the README and the deck actually works
+python scripts/check_docs.py http://127.0.0.1:8000
+
+# the whole voice path without a microphone: Sarvam speaks an order, that audio
+# goes back into Sarvam's speech-to-text, and the transcript goes on the queue
+python scripts/check_voice.py http://127.0.0.1:8000
+
+# the screens in a real browser: no console errors, the cards render, the number
+# is the biggest thing on the card, the notes are on it, nothing overflows
+python scripts/check_ui.py http://127.0.0.1:8000
+```
+
+And one that walks the whole demo, the way it will be performed — say an order, see it on the board over the websocket, say "ready", hear the phone call the customer in the real Sarvam voice, say "done":
+
+```bash
+python scripts/rehearse.py http://127.0.0.1:8000
 ```
