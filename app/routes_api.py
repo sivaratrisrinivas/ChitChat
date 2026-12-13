@@ -104,7 +104,8 @@ async def speak(body: SpeakBody):
     the caller gets something to say either way."""
     text = body.text.strip()
     if not text:
-        return err(422, "empty_text", "Nothing to say.")
+        # Nothing to say is not a crash: it is something the cook hears.
+        return {"fallback": "browser_tts", "text": "Nothing to say.", "lang": body.lang}
     if key_set():
         from .voice.tts import synthesize
         try:

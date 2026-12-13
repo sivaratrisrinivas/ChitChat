@@ -150,7 +150,11 @@ def conn() -> sqlite3.Connection:
 def create_order(items: list[dict], table_no: int | None = None, tag: str = "", transcript: str = "",
                  language: str = "", source: str = "voice", created_at: str | None = None,
                  order_no: int | None = None, order_date: str | None = None) -> dict:
-    """Add an order to the queue and give it the next number of the shop's day."""
+    """Add an order to the queue and give it the next number of the shop's day.
+
+    The order and its items are written in one transaction: if a line is refused, the
+    whole order is rolled back, so a half-written order never sits on the board.
+    """
     with _lock:
         c = conn()
         day = order_date or service_date()
@@ -158,18 +162,22 @@ def create_order(items: list[dict], table_no: int | None = None, tag: str = "", 
         if no is None:
             row = c.execute("SELECT MAX(order_no) FROM orders WHERE order_date = ?", (day,)).fetchone()
             no = (row[0] or 0) + 1
-        cur = c.execute(
-            "INSERT INTO orders (order_no, order_date, tag, table_no, status, created_at, transcript, language, source)"
-            " VALUES (?, ?, ?, ?, 'queued', ?, ?, ?, ?)",
-            (no, day, tag, table_no, created_at or now_iso(), transcript, language, source),
-        )
-        order_id = cur.lastrowid
-        c.executemany(
-            "INSERT INTO order_items (order_id, item_id, qty, modifiers_json, heard_as) VALUES (?, ?, ?, ?, ?)",
-            [(order_id, i["item_id"], i["qty"], json.dumps(i.get("modifiers", []), ensure_ascii=False),
-              i.get("heard_as", "")) for i in items],
-        )
-        c.commit()
+        try:
+            cur = c.execute(
+                "INSERT INTO orders (order_no, order_date, tag, table_no, status, created_at, transcript, language, source)"
+                " VALUES (?, ?, ?, ?, 'queued', ?, ?, ?, ?)",
+                (no, day, tag, table_no, created_at or now_iso(), transcript, language, source),
+            )
+            order_id = cur.lastrowid
+            c.executemany(
+                "INSERT INTO order_items (order_id, item_id, qty, modifiers_json, heard_as) VALUES (?, ?, ?, ?, ?)",
+                [(order_id, i["item_id"], i["qty"], json.dumps(i.get("modifiers", []), ensure_ascii=False),
+                  i.get("heard_as", "")) for i in items],
+            )
+            c.commit()
+        except Exception:
+            c.rollback()
+            raise
     return get_order(order_id)
 
 

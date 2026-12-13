@@ -100,6 +100,9 @@ def check_ticket(raw: dict, table: int | None = None) -> dict:
         elif twin:
             twin["qty"] += entry["qty"]
             if twin["qty"] > QTY_MAX:
+                # Cap it as well as flag it: a quantity of 60 would be refused by the
+                # database's check constraint, and a refused order is a lost order.
+                twin["qty"] = QTY_MAX
                 twin["flag"] = f"quantity must be {QTY_MIN}-{QTY_MAX}"
         else:
             merged.append(entry)

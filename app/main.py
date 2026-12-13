@@ -3,7 +3,7 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import db
@@ -41,10 +41,26 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="ChitChat", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="ChitChat", version="0.3.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.include_router(router)
 app.include_router(ws_router)
+
+
+@app.exception_handler(Exception)
+async def never_crash(request, exc):
+    """The cook's phone must never show a crash.
+
+    Anything that slips through a route is caught here and turned into a normal reply
+    with words to say aloud, so the shop carries on working and the app keeps running.
+    """
+    log.exception("unhandled error on %s: %s", request.url.path, exc)
+    return JSONResponse(
+        {"error": "server_error",
+         "detail": "Something went wrong. Say again.",
+         "say": "Something went wrong. Say again."},
+        status_code=200,
+    )
 
 
 def _page(name: str) -> FileResponse:
