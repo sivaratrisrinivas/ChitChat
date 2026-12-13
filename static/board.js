@@ -77,7 +77,62 @@
     setTimeout(() => { const c = active.get(id); if (c) { delete c.flash; render(); } }, 2600);
   }
 
-  function apply(msg) {
+  // The board is the phone propped by the tawa: when an order is called, this phone
+  // speaks it, so the customer is called even if the cook's hands are full of batter.
+  let speaking = false;
+  function speakInBrowser(text, lang) {
+    if (!("speechSynthesis" in window)) return Promise.resolve();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang || "en-IN";
+    const voices = speechSynthesis.getVoices();
+    const voice = voices.find(v => v.lang === u.lang) || voices.find(v => v.lang.startsWith("en"));
+    if (voice) u.voice = voice;
+    u.rate = 0.95;
+    return new Promise(done => {
+      u.onend = u.onerror = done;
+      setTimeout(done, 15000);           // some browsers never fire onend
+      speechSynthesis.speak(u);
+    });
+  }
+
+  async function callCustomer(text) {
+    if (!text || speaking) return;
+    speaking = true;
+    try {
+      const r = await api("/api/speak", { method: "POST", body: { text } });
+      if (r instanceof Blob) {
+        const audio = new Audio(URL.createObjectURL(r));
+        await new Promise(done => { audio.onended = audio.onerror = done; audio.play().catch(done); });
+      } else {
+        await speakInBrowser(r.text || text, r.lang);
+      }
+    } catch {
+      // Sarvam slow or down: the browser's own voice still calls the customer.
+      await speakInBrowser(text);
+    } finally {
+      speaking = false;
+    }
+  }
+
+  // "Number fourteen: One masala dosa, less oil. Two idli. Ready."
+  // The server sends these words with the update; this is the fallback for a board
+  // that missed the message, so it reads the same.
+  function readyText(o) {
+    const items = o.items.map(i => {
+      const name = (i.name || i.item_id).split(" (")[0].toLowerCase();
+      const notes = (i.modifiers || []).length ? ", " + i.modifiers.join(", ") : "";
+      return `${i.qty} ${name}${notes}`;
+    });
+    const head = `Number ${o.order_no}`;
+    return items.length ? `${head}: ${items.join(". ")}. Ready.` : `${head}. Ready.`;
+  }
+
+  // Orders this board itself called: it speaks those itself, so the broadcast must not
+// speak them a second time.
+let selfCalled = new Set();
+
+function apply(msg) {
     if (msg.type === "snapshot") {
       active.clear();
       (msg.active || msg.open || []).forEach(o => active.set(o.id, o));
@@ -93,7 +148,13 @@
       else if (o.status === "ready") { active.set(o.id, o); }
       else { active.delete(o.id); done = [o, ...done.filter(d => d.id !== o.id)].slice(0, 20); }
       render();
-      if (o.status === "ready") { flash(o.id); chime(true); }
+      if (o.status === "ready") {
+        flash(o.id); chime(true);
+        // A voice command or a tap on another phone: this board calls the customer.
+        // The words come from the server, so every phone says the same thing.
+        if (!selfCalled.has(o.id)) callCustomer(msg.say || readyText(o));
+        selfCalled.delete(o.id);
+      }
     }
   }
 
@@ -133,7 +194,19 @@
     if (!id) return;
     const btn = (r || d || u);
     if (btn) btn.disabled = true;
-    try { await api(`/api/orders/${id}`, { method: "PATCH", body: { status } }); }
+    // This board started the call, so this board speaks it: if two phones are open on
+    // the same queue, only one of them calls the customer.
+    const mine = status === "ready" ? id : null;
+    try {
+      const order = await api(`/api/orders/${id}`, { method: "PATCH", body: { status } });
+      if (mine && order && order.status === "ready") {
+        selfCalled.add(order.id);
+        flash(order.id); chime(true);
+        // The server sends the words it would say, so this phone and the other one
+        // say exactly the same thing.
+        callCustomer(order.say || readyText(order));
+      }
+    }
     catch { if (btn) btn.disabled = false; }
   });
 

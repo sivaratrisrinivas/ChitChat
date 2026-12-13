@@ -151,8 +151,11 @@ async def update_order(order_id: int, body: StatusBody):
     order = db.set_status(order_id, body.status)
     if not order:
         return err(404, "not_found")
-    await board.broadcast({"type": "order_updated", "order": order})
-    return order
+    # A tapped Ready call is the phone calling the customer: the spoken line travels
+    # with the update, so every board says the same thing.
+    say = ready_announcement(order) if order["status"] == "ready" else ""
+    await board.broadcast({"type": "order_updated", "order": order, "say": say})
+    return {**order, "say": say}
 
 
 @router.get("/orders")
@@ -168,9 +171,11 @@ class CommandBody(BaseModel):
     text: str = Field(..., max_length=400)
 
 
-async def _broadcast_order(order: dict | None):
+async def _broadcast_order(order: dict | None, say: str = ""):
+    """Push an order to every board. The spoken line travels with it, so the phone
+    propped by the tawa says exactly what the server would have said."""
     if order:
-        await board.broadcast({"type": "order_updated", "order": order})
+        await board.broadcast({"type": "order_updated", "order": order, "say": say})
 
 
 async def _run_command(text: str) -> dict:
@@ -188,9 +193,9 @@ async def _run_command(text: str) -> dict:
         if not waiting:
             return {"ok": False, "kind": "next", "say": "Nothing waiting."}
         order = db.set_status(waiting[0]["id"], "ready")
-        await _broadcast_order(order)
         say = ready_announcement(order)
-        return {"ok": True, "kind": "next", "order": order, "say": say, "text": say}
+        await _broadcast_order(order, say)
+        return {"ok": True, "kind": "next", "order": order, "say": say, "text": say, "call": True}
 
     order = db.get_by_order_no(number)
     if not order:
@@ -213,8 +218,8 @@ async def _run_command(text: str) -> dict:
 
     if kind == "ready":
         order = db.set_status(order["id"], "ready")
-        await _broadcast_order(order)
         say = ready_announcement(order)
+        await _broadcast_order(order, say)
         return {"ok": True, "kind": "ready", "order": order, "say": say, "text": say, "call": True}
 
     if kind == "done":
