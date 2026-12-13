@@ -2,7 +2,7 @@
 
 **Speak the order. Get the chit.**
 
-The owner of a neighbourhood dosa shop takes the order and cooks it, hands full of batter, phone propped near the tawa. He says the order out loud; it joins a numbered queue on his phone, and the phone calls the customer when the dish is ready. No waiter, no tables, no handwritten slip.
+The owner of a neighbourhood dosa shop takes the order and cooks it, hands full of batter, phone propped near the tawa. He says the order out loud; it joins a numbered queue on his phone, and the phone announces the order when the dish is ready. No waiter, no tables, no handwritten slip.
 
 > "two idli less chutney, one masala dosa extra oil"
 >
@@ -45,7 +45,7 @@ The header pill changes from **sample mode** to **live voice**, and the **Hold t
 |---|---|---|
 | `/` | anyone | Two lines about the product, links to both screens, and a **Key not set** banner when there's no key. |
 | `/talk` (Take order) | the cook's phone | One **Hold to talk** button for everything. Say an order ("two idli, one vada") and it joins the queue with the next number, read back aloud. Say a command — "fourteen ready", "next", "fourteen done", "cancel fourteen", "repeat fourteen" — and the phone does it and says the reply. Numbers work as digits, as English words to fifty, and 1–10 in Kannada, Tamil, Telugu and Hindi. Notes are spoken per dish ("one masala dosa less oil"). A word that is not on the menu is spoken back and offered for a tap to fix. The **Replay sample order** dropdown shows without a key, or with `?demo` once a key is set. |
-| `/board` (Queue) | the cook's phone, propped up | The order cards over WebSocket, oldest first, the order number the biggest thing on the card so it reads from across the counter. Each card shows the items, the notes under each item, and how long it has waited. **Ready** calls the customer, **Done** clears it, and a ready card turns turmeric and flashes. |
+| `/board` (Queue) | the cook's phone, propped up | The order cards over WebSocket, oldest first, the order number the biggest thing on the card so it reads from across the counter. Each card shows the items, the notes under each item, and how long it has waited. **Ready** announces it, **Done** clears it, and a ready card turns turmeric and flashes. |
 
 The old paths `/waiter` and `/kitchen` still resolve, so older links and screenshots keep working.
 
@@ -60,9 +60,9 @@ Sarvam gives us speech-to-text, a language model and a voice. Everything that ma
 
 **The queue is ours.** Order numbers count the shop's day and reset at midnight IST, not the server's midnight. The board sorts oldest first, because the oldest order is the one to cook. Status is `queued → ready → done`, and a card that is ready stays on the board until it is collected, so nothing is cooked and forgotten.
 
-**Commands are parsed in plain code, never by the model.** A misheard command that reached an LLM could cancel a stranger's order or call the wrong customer, so the command grammar is ours: a verb, a number, and a number in any of the four languages. A number past fifty is refused outright rather than shortened — "ninety nine" must not mark order nine ready. A command with no number asks "Which number?" instead of guessing.
+**Commands are parsed in plain code, never by the model.** A misheard command that reached an LLM could cancel a stranger's order or announce the wrong one, so the command grammar is ours: a verb, a number, and a number in any of the four languages. A number past fifty is refused outright rather than shortened — "ninety nine" must not mark order nine ready. A command with no number asks "Which number?" instead of guessing.
 
-**The phone calls the customer.** When an order is called — by a voice command, by "next", or by a tap on the board — the spoken line travels with the update over the websocket and the board says it out loud. The words come from the server, not from a second copy of the wording in JavaScript, so a voice command and a tap say exactly the same thing. Sarvam speaks it; if Sarvam is slow or down, the browser's own voice says it instead. Only the phone that started the call speaks it, so two phones on the same queue do not call the customer twice.
+**The phone announces it.** When an order is called — by a voice command, by "next", or by a tap on the board — the spoken line travels with the update over the websocket and the board says it out loud. The words come from the server, not from a second copy of the wording in JavaScript, so a voice command and a tap say exactly the same thing. Sarvam speaks it; if Sarvam is slow or down, the browser's own voice says it instead. Only the phone that started the call speaks it, so two phones on the same queue do not announce the same order twice.
 
 **Number words are ours.** The rule parser knows one, two, three in English to fifty, and one to ten in Kannada, Tamil, Telugu and Hindi, in Latin and in the original script, matched through the same transliterator the menu uses. The same tables drive both the order parser and the command parser. Digits are read as written, because a busy shop gets past fifty orders in a day.
 
@@ -159,7 +159,7 @@ API: `POST /api/transcribe`, `POST /api/say`, `POST /api/command`, `POST /api/sp
 
 - One shop, no logins, no payments, no printer, no POS link. These are out of scope for this round.
 - Five languages are supported and tested: Kannada, Tamil, Telugu, Hindi and English, mixed in any script. Sarvam understands more Indian languages, but the rule parser doesn't know their number words and correction words yet.
-- Live voice was tested with generated speech (Sarvam Bulbul voices), not yet with real customers. In one Telugu clip, speech-to-text heard కాదు ("no") as "color", so the correction was missed; the readback catches that, and one tap fixes it.
+- Live voice was tested with generated speech (Sarvam Bulbul voices), not yet with real diners. In one Telugu clip, speech-to-text heard కాదు ("no") as "color", so the correction was missed; the readback catches that, and one tap fixes it.
 - The spoken reply is always in English, the language the queue card is in.
 - Each voice clip is capped at 28 seconds (Sarvam's limit for one request is 30 s).
 - Live voice needs the microphone, so it only works on `localhost` or over `https`.
@@ -170,9 +170,9 @@ API: `POST /api/transcribe`, `POST /api/say`, `POST /api/command`, `POST /api/sp
 
 Judges have no key, so the full flow runs without one:
 
-1. **Replay sample order** on `/` loads a saved order from `data/samples/<id>/`: `transcript.txt`, the expected `ticket.json`, and `meta.json` (title, table, label). If an `audio.webm` or `audio.wav` file is present, it plays in the browser.
+1. **Replay sample order** on `/` loads a saved order from `data/samples/<id>/`: `transcript.txt`, the expected `ticket.json`, and `meta.json` (title, label). If an `audio.webm` or `audio.wav` file is present, it plays in the browser.
 2. The transcript goes through the same `POST /api/say` as live voice, and the same rule parser. Nothing is pre-baked.
-3. From there it's the normal flow: the order is queued with the next number and read aloud, a red line can be fixed with a tap, and the card appears on `/board`, where **Ready** calls the customer and **Done** clears it.
+3. From there it's the normal flow: the order is queued with the next number and read aloud, a red line can be fixed with a tap, and the card appears on `/board`, where **Ready** announces it and **Done** clears it.
 
 The five samples cover a Hinglish self-correction ("nahi, do"), a Kannada-script order with notes ("no onion", "parcel"), romanised Kannada with the quantity after the item, an item swapped mid-sentence, and two items that aren't on the menu, to show tap-to-fix. To add a real recorded order, create a new folder in `data/samples/` with the same three files plus `audio.webm`.
 
@@ -199,7 +199,7 @@ python scripts/check_voice.py http://127.0.0.1:8000
 python scripts/check_ui.py http://127.0.0.1:8000
 ```
 
-And one that walks the whole demo, the way it will be performed — say an order, see it on the board over the websocket, say "ready", hear the phone call the customer in the real Sarvam voice, say "done":
+And one that walks the whole demo, the way it will be performed — say an order, see it on the board over the websocket, say "ready", hear the phone announce it in the real Sarvam voice, say "done":
 
 ```bash
 python scripts/rehearse.py http://127.0.0.1:8000
