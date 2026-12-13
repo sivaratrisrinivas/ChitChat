@@ -10,7 +10,7 @@ The owner of a neighbourhood dosa shop takes the order and cooks it, hands full 
 
 Built for *India Runs on Voice* (Scaler x Wispr Flow), theme: Livelihoods and small business.
 
-**Demo video (2 min):** <https://youtu.be/iHZZYMTATZc> · **Try it live (sample mode, no install):** <https://chitchat-0jhx.onrender.com>, open Take order, pick a sample order, press Replay; open Queue in a second tab to see it arrive.
+**Try it live, no install:** <https://chitchat-0jhx.onrender.com/talk?demo> — pick a sample order, press Replay, and open the Queue in a second tab to watch it arrive. The demo link opens the Replay panel; without `?demo` the screen shows live voice only.
 
 <p align="center">
   <img src="docs/take-order.png" width="300" alt="Take order screen: the spoken order as an editable ticket, with the 'nahi, do' correction noted">

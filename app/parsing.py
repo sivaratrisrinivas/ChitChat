@@ -29,6 +29,7 @@ def readback_text(table: int | None, items: list[dict]) -> str:
         if line.get("modifiers"):
             part += ", " + ", ".join(line["modifiers"])
         parts.append(part)
+    # There are no tables in this shop, so the readback never names one.
     head = f"Table {table}." if table else "Order."
     body = "; ".join(parts) if parts else "No items."
     return f"{head} {body}. Total {total} rupees."

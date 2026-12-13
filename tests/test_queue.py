@@ -313,3 +313,38 @@ def test_migration_runs_only_once(tmp_path, monkeypatch):
         assert db.list_orders()[0]["order_no"] == 1
         db._conn.close()
     monkeypatch.setattr(db, "_conn", None)
+
+
+# ---------------------------------------------------------------- no tables in this shop
+
+def test_a_spoken_table_word_is_not_stored(fresh_db):
+    """The shop has no tables: an order gets a number, so nothing keeps a table.
+
+    The cook may still say "table 4" - it is parsed away and dropped, not shown
+    on the card and not spoken back.
+    """
+    from app.parsing import readback_text
+    from app.parser_rules import parse
+
+    ticket = parse("table 4, two idli", None)
+    assert ticket["table"] == 4, "the parser still understands the word"
+
+    order = db.create_order([{"item_id": "idli", "qty": 2}], table_no=None)
+    assert order["table"] is None
+    assert "Table" not in readback_text(order["table"], order["items"])
+
+
+def test_the_sample_dropdown_is_wired_up():
+    """The Replay list has to be loaded, or the panel says "Loading samples..." forever."""
+    from pathlib import Path
+
+    js = (Path(__file__).resolve().parent.parent / "static" / "talk.js").read_text()
+    assert "async function loadSamples()" in js
+    assert js.count("loadSamples()") >= 2, "loadSamples() is defined but never called"
+
+
+def test_no_sample_title_mentions_a_waiter():
+    from app.samples import load_samples
+
+    for sample in load_samples().values():
+        assert "waiter" not in sample["title"].lower()

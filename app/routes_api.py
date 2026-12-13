@@ -274,7 +274,9 @@ async def say(body: SayBody):
 
     lines = [{"item_id": i["item_id"], "qty": i["qty"], "modifiers": i["modifiers"],
               "heard_as": i.get("heard_as", "")} for i in ticket["items"]]
-    order = db.create_order(lines, table_no=ticket["table"], transcript=body.text[:2000],
+    # The table is parsed away but not stored: this shop has no tables, an order
+    # gets a number. The column stays in the database for older data.
+    order = db.create_order(lines, table_no=None, transcript=body.text[:2000],
                             language=ticket["language"][:20], source="voice")
     await board.broadcast({"type": "order_created", "order": order})
     text = order_readback(order)

@@ -240,6 +240,7 @@
       : "Key not set, so live voice is off. Replay a sample order below.";
     $("sample-row").hidden = keySet && !new URLSearchParams(location.search).has("demo");
     $("sample-row").open = !keySet;
+    if (!$("sample-row").hidden) await loadSamples();
     if ("speechSynthesis" in window) speechSynthesis.getVoices();
   }
 
