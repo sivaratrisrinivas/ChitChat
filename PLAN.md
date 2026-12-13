@@ -2,6 +2,13 @@
 
 *Speak the order. Get the chit.* Source of truth: `BUILD_BRIEF.md`. Deadline: Mon 30 Nov 2026, 11:59 pm IST. Aim to submit Monday evening.
 
+> **Round two is done.** The plan below is kept as the record of how it was built.
+> The **finale** build changed the user: the owner of a neighbourhood dosa shop takes
+> the order and cooks it, so there is no waiter, no table number and no handwritten
+> slip. The queue is numbered for the shop's day, the phone calls the customer when
+> the dish is ready, and the board is read from across the tawa. What is live now is
+> in `README.md`; the folder list and slices below have been updated to match.
+
 ## Folder structure
 
 ```
@@ -30,25 +37,34 @@ chitchat/
 │       └── tts.py             # Sarvam Bulbul TTS
 ├── static/
 │   ├── index.html             # landing: two lines, links, "key not set" banner
-│   ├── waiter.html            # phone: table picker, hold-to-talk, transcript, ticket, readback, confirm, sample dropdown
-│   ├── kitchen.html           # board: live cards, newest first, time since, Done
+│   ├── talk.html              # Take order: hold-to-talk, transcript, ticket, tap-to-fix, sample dropdown
+│   ├── board.html             # Queue: live cards, oldest first, time since, Ready / Done
 │   ├── style.css              # banana-leaf green / filter-coffee brown / receipt off-white, torn-edge cards
 │   ├── common.js              # fetch helpers, key status, logo
-│   ├── waiter.js
-│   └── kitchen.js
+│   ├── talk.js
+│   ├── board.js
+│   ├── voice.js               # hold-to-talk recording and upload
+│   └── picker.js              # tap-to-fix item picker
 ├── data/
 │   ├── menu.json              # ~40 udupi items, sounds_like in EN/KN/HI, modifiers, sample prices
 │   └── samples/
 │       └── s01_.../           # transcript.txt, ticket.json, meta.json (label: "scripted"); audio when real clips exist
+├── scripts/
+│   ├── offscript.py           # sixteen off-script utterances against a running server
+│   ├── rehearse.py            # the demo end to end: order, board, ready, the call
+│   └── check_ui.py            # the screens in a real browser
 └── tests/
-    └── test_parser.py         # fallback parser + validation on the 5 sample transcripts (pytest, run locally)
+    ├── test_parser.py         # fallback parser + validation on the 5 sample transcripts (pytest, run locally)
+    ├── test_queue.py          # order numbering, the migration, every command, the number words
+    ├── test_modifiers.py      # the notes on each dish, in four languages
+    └── test_call.py           # the phone calling the customer
 ```
 
 ## Build order (vertical slices, each runs end to end before the next)
 
 ### Slice 1: skeleton that starts with no key
 - Dockerfile, docker-compose.yml, requirements.txt, .env.example, .gitignore.
-- FastAPI serves `/`, `/waiter`, `/kitchen` as static HTML; `GET /api/status` → `{key_set: false}`.
+- FastAPI serves `/`, `/talk`, `/board` as static HTML (the old `/waiter` and `/kitchen` still resolve); `GET /api/status` → `{key_set: false}`.
 - Landing page shows the "key not set" banner. Logo + palette in style.css.
 - **Check:** delete any `.env`, run `docker compose up --build`, curl all three pages and `/api/status`.
 - **DoD covered:** "docker compose up --build works with no .env" (first pass), "landing page shows key-not-set banner".
@@ -58,7 +74,7 @@ chitchat/
 - Rule-based parser + section 4.4 code checks; prices/totals in code.
 - `POST /api/parse` (fallback path), `POST /api/orders`, `PATCH /api/orders/{id}`, `GET /api/orders?status=open`, `WS /ws/board`, `GET /api/samples`, `POST /api/samples/{id}/replay`, `POST /api/transcribe` → 400 `key_not_set`, `POST /api/readback` → `{fallback: "browser_tts", text}`.
 - 5 scripted samples labelled "scripted", including one with "nahi, do" and one Kannada order with modifiers. Seed 2–3 open tickets on first start.
-- Waiter page: table picker, sample dropdown, transcript, editable ticket, Read back (browser TTS), Confirm & send. Kitchen board: live cards, time since, Done.
+- Take order page: hold-to-talk, sample dropdown, transcript, editable ticket, tap-to-fix for a word that is not on the menu, queue the order. Queue board: live cards, oldest first, time since, Ready (calls the customer) and Done.
 - pytest on the 5 sample transcripts vs their `ticket.json`.
 - **Check:** no-.env compose run; replay each sample → ticket → readback → board → Done, with two browser tabs.
 - **DoD covered:** "sample replay goes through the full flow", "self-correction produces the right quantity" (rule-based path), 300+ lines of our own code.
