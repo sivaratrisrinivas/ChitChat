@@ -632,10 +632,11 @@ body.board-screen { background: var(--bg); }
 .qmeta .ago { font-size: .95rem; font-weight: 700; color: var(--coffee-soft); font-variant-numeric: tabular-nums; }
 .age-late .qmeta .ago { color: var(--chili); }
 
-.qcard .card-items { margin: 0; padding: .2rem .9rem .6rem; font-size: clamp(1.15rem, 4.6vw, 1.5rem); }
-.qcard .card-items li { align-items: baseline; padding: .32rem 0; }
+/* The cook reads this from 1.5 m with wet hands: the dish names are big, not neat. */
+.qcard .card-items { margin: 0; padding: .3rem .9rem .7rem; font-size: clamp(1.45rem, 6.4vw, 1.9rem); line-height: 1.25; }
+.qcard .card-items li { align-items: baseline; padding: .38rem 0; }
 .qcard .card-items .q {
-  font-family: var(--display); font-weight: 800; font-size: 1.25em; min-width: 2ch;
+  font-family: var(--display); font-weight: 800; font-size: 1.15em; min-width: 1.6ch;
   color: var(--leaf-ink); font-variant-numeric: tabular-nums;
 }
 .qcard .card-items em { font-size: .62em; }
@@ -660,9 +661,9 @@ body.board-screen { background: var(--bg); }
 @media (min-width: 900px) {
   .board { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 }
-/* Two cards across on a phone in landscape, one in portrait: never a sliver column. */
+/* One card across on a phone, so the dish names are as big as they can be. */
 @media (max-width: 899px) {
-  .board { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .board { grid-template-columns: 1fr; gap: 1.1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -672,9 +673,10 @@ body.board-screen { background: var(--bg); }
 
 /* ---- the notes under each item on the Queue card: big enough to read from 1.5 m ---- */
 .qcard .card-items .notes {
-  display: block; margin-top: .1rem; font-size: .78em; font-weight: 700;
-  color: var(--chili); letter-spacing: .01em;
+  display: block; margin-top: .2rem; font-size: .82em; font-weight: 700;
+  color: var(--chili); letter-spacing: .01em; line-height: 1.3;
 }
 .qcard .card-items .notes::before { content: "· "; }
-.qcard .card-items li { flex-direction: column; align-items: flex-start; gap: .1rem; }
-.qcard .card-items li > span:last-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; }
+/* The quantity stays on the same line as the dish; the notes wrap under it. */
+.qcard .card-items li { flex-direction: row; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.qcard .card-items li > span:last-child { flex: 1 1 auto; min-width: 0; }

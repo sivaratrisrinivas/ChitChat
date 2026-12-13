@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#0b5a63">
 <title>ChitChat · Speak the order. Get the chit.</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M8 6h48a4 4 0 0 1 4 4v30l-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4-4-4V10a4 4 0 0 1 4-4Z' fill='%23fbf8f1' stroke='%233b2a20' stroke-width='3'/><path d='M16 18h32M16 26h24' stroke='%230b6670' stroke-width='4'/></svg>">
-<link rel="stylesheet" href="/static/style.css?v=r9">
+<link rel="stylesheet" href="/static/style.css?v=r11">
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="/"><span data-logo></span>ChitChat</a>
   <span class="spacer"></span>
   <nav>
-    <a href="/">Take order</a>
+    <a href="/talk">Take order</a>
     <a href="/board">Queue</a>
   </nav>
 </header>
@@ -23,7 +23,7 @@
 <main>
   <section class="hero">
     <figure class="hero-art">
-      <video class="hero-video" src="/static/brand/hero-loop.mp4?v=r9" poster="/static/brand/hero-poster.jpg?v=r9"
+      <video class="hero-video" src="/static/brand/hero-loop.mp4?v=r11" poster="/static/brand/hero-poster.jpg?v=r11"
         muted loop playsinline preload="metadata" disablepictureinpicture
         aria-label="A cook speaks an order; the words become a paper chit that rides a wire to the board"></video>
       <button type="button" class="hero-toggle" aria-label="Play the animation" data-state="paused">
@@ -36,7 +36,7 @@
     <p class="lede">Hands full of batter, phone propped by the tawa. Say the order, and the queue numbers itself. <span style="white-space:nowrap">No handwritten slip.</span></p>
   </section>
   <section class="screens">
-    <a class="chit screen-link" href="/">
+    <a class="chit screen-link" href="/talk">
       <h2>Take order</h2>
       <p>Say an order to get the next number, or “fourteen ready” to call the customer.</p>
       <span class="btn block">Open Take order</span>
@@ -48,7 +48,7 @@
     </a>
   </section>
 </main>
-<script src="/static/common.js?v=r9"></script>
+<script src="/static/common.js?v=r11"></script>
 <script>ChitChat.initChrome();</script>
 </body>
 </html>
