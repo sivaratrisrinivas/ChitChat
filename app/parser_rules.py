@@ -16,6 +16,8 @@ import re
 from dataclasses import dataclass, field
 
 from .menu import MATCH_THRESHOLD, get_menu, match_key, normalize
+from .modifiers import KNOWN_MODIFIERS, merge_free_notes, note_key
+from .translit import to_latin
 
 # ---------------------------------------------------------------- vocabulary
 
@@ -55,52 +57,10 @@ MARKERS = {"nahi", "nahin", "nai", "no", "illa", "alla", "sorry", "actually", "c
 REMOVE_MARKERS = {"cancel", "beda", "hatao", "ಬೇಡ", "vendaam", "vendam", "venaam", "venam",
                   "வேண்டாம்", "வேணாம்", "vaddu", "వద్దు"}
 
-# Spoken modifier phrase -> canonical modifier. Matched before markers, so
-# "no chutney" is a modifier while a lone "no" is a correction.
-MODIFIER_PHRASES = {
-    "no onion": "no onion", "without onion": "no onion", "onion beda": "no onion", "eerulli beda": "no onion",
-    "irulli beda": "no onion", "pyaaz nahi": "no onion", "pyaz nahi": "no onion", "bina pyaaz": "no onion",
-    "ಈರುಳ್ಳಿ ಬೇಡ": "no onion", "ಆನಿಯನ್ ಬೇಡ": "no onion", "प्याज नहीं": "no onion", "बिना प्याज": "no onion",
-    "no chutney": "no chutney", "without chutney": "no chutney", "chutney beda": "no chutney",
-    "chutney nahi": "no chutney", "ಚಟ್ನಿ ಬೇಡ": "no chutney", "चटनी नहीं": "no chutney",
-    "extra chutney": "extra chutney", "jaasti chutney": "extra chutney", "zyada chutney": "extra chutney",
-    "ಜಾಸ್ತಿ ಚಟ್ನಿ": "extra chutney",
-    "extra sambar": "extra sambar", "jaasti sambar": "extra sambar", "zyada sambar": "extra sambar",
-    "less spicy": "less spicy", "khara kammi": "less spicy", "kam teekha": "less spicy",
-    "teekha kam": "less spicy", "spicy kam": "less spicy", "ಖಾರ ಕಮ್ಮಿ": "less spicy", "कम तीखा": "less spicy",
-    "extra spicy": "extra spicy",
-    "no sugar": "no sugar", "without sugar": "no sugar", "sugar beda": "no sugar", "sakkare beda": "no sugar",
-    "cheeni nahi": "no sugar", "chini nahi": "no sugar", "ಸಕ್ಕರೆ ಬೇಡ": "no sugar", "चीनी नहीं": "no sugar",
-    "less sugar": "less sugar", "sugar kammi": "less sugar", "cheeni kam": "less sugar", "ಸಕ್ಕರೆ ಕಮ್ಮಿ": "less sugar",
-    "extra ghee": "extra ghee", "extra butter": "extra butter", "extra sagu": "extra sagu",
-    "by two": "by two", "strong": "strong", "light": "light", "crispy": "crispy",
-    "parcel": "parcel", "parcels": "parcel", "takeaway": "parcel", "take away": "parcel", "pack": "parcel",
-    "ಪಾರ್ಸೆಲ್": "parcel", "पार्सल": "parcel", "hot": "hot", "cold": "cold", "no ice": "no ice",
-    # Tamil ("vendaam" = don't want) and Telugu ("vaddu" = don't want, "takkuva" = less)
-    "onion vendaam": "no onion", "vengayam vendaam": "no onion", "onion vaddu": "no onion",
-    "ullipaya vaddu": "no onion", "chutney vendaam": "no chutney", "chutney vaddu": "no chutney",
-    "sugar vendaam": "no sugar", "sakkarai vendaam": "no sugar", "sugar vaddu": "no sugar",
-    "chakkera vaddu": "no sugar", "sugar takkuva": "less sugar",
-    "chakkera takkuva": "less sugar", "kaaram kammi": "less spicy", "kaaram takkuva": "less spicy",
-}
-# Script words used inside notes, mapped to the Latin spellings above, so mixed
-# output like "no चटनी" or "ಈರುಳ್ಳಿ beda" still reads as a note.
-NOTE_WORDS = {
-    "चटनी": "chutney", "ಚಟ್ನಿ": "chutney", "प्याज": "pyaaz", "प्याज़": "pyaaz", "ಈರುಳ್ಳಿ": "eerulli",
-    "ಸಕ್ಕರೆ": "sakkare", "चीनी": "cheeni", "पार्सल": "parcel", "ಪಾರ್ಸೆಲ್": "parcel", "नहीं": "nahi",
-    "ಬೇಡ": "beda", "सांभर": "sambar", "सांबर": "sambar", "ಸಾಂಬಾರ್": "sambar", "ಖಾರ": "khara",
-    "ಕಮ್ಮಿ": "kammi", "तीखा": "teekha", "कम": "kam", "ज्यादा": "zyada", "ज़्यादा": "zyada",
-    "ಜಾಸ್ತಿ": "jaasti", "बिना": "bina", "ऑनियन": "onion", "ಆನಿಯನ್": "onion", "शुगर": "sugar", "ಶುಗರ್": "sugar",
-    "vendam": "vendaam", "venaam": "vendaam", "venam": "vendaam", "வேண்டாம்": "vendaam", "வேணாம்": "vendaam",
-    "சட்னி": "chutney", "வெங்காயம்": "vengayam", "ஆனியன்": "onion", "சர்க்கரை": "sakkarai",
-    "சக்கரை": "sakkarai", "சுகர்": "sugar", "பார்சல்": "parcel", "காரம்": "kaaram", "கம்மி": "kammi",
-    "சாம்பார்": "sambar", "எக்ஸ்ட்ரா": "extra",
-    "వద్దు": "vaddu", "చట్నీ": "chutney", "ఉల్లిపాయ": "ullipaya", "ఉల్లిపాయలు": "ullipaya",
-    "ఆనియన్": "onion", "చక్కెర": "chakkera", "షుగర్": "sugar", "పార్సెల్": "parcel", "పార్సిల్": "parcel",
-    "కారం": "kaaram", "తక్కువ": "takkuva", "సాంబార్": "sambar", "ఎక్స్ట్రా": "extra",
-}
-_MOD_TOKENS = sorted(((tuple(k.split()), v) for k, v in MODIFIER_PHRASES.items()), key=lambda kv: -len(kv[0]))
-
+# The notes a customer can ask for live in app/modifiers.py, one registry for every
+# language. The parser only needs them as token tuples, longest first.
+_MOD_TOKENS = sorted(((tuple(k.split()), v) for k, v in KNOWN_MODIFIERS.items()),
+                     key=lambda kv: -len(kv[0]))
 # Words that carry no order information.
 FILLERS = {"table", "number", "plate", "plates", "piece", "pieces", "pcs", "cup", "cups", "glass", "glasses",
            "please", "pls", "and", "also", "then", "bhi", "aur", "mattu", "matte", "ge", "gu", "kodi", "kodu",
@@ -114,6 +74,9 @@ STRIP_PHRASES = [r"\bde do\b", r"\bdedo\b", r"\bde dijiye\b", r"\bले आओ\
 SEGMENT_WORDS = {"and", "aur", "mattu", "then", "phir", "ಮತ್ತು", "और", "फिर",
                  "appuram", "apram", "mariyu", "inka", "அப்புறம்", "மற்றும்", "మరియు", "ఇంకా"}
 TABLE_WORDS = {"table", "ಟೇಬಲ್", "टेबल", "tebal", "tabel", "டேபிள்", "టేబుల్"}
+# Words that join two notes on one dish: "less oil and extra chutney".
+_NOTE_CONNECTORS = {"and", "with", "plus", "also", "aur", "ಮತ್ತು", "உம்", "மற்றும்",
+                    "మరియు", "और", "matte", "mattu"}
 # Languages that often put the number after the dish ("dose eradu", "idli rendu").
 POSTFIX_LANGS = {"kn", "ta", "te"}
 
@@ -137,6 +100,7 @@ class Event:
     value: object = None
     text: str = ""
     lang: str = ""
+    tokens: list[str] = field(default_factory=list)   # the words of a MOD, for free text
 
 
 def _tokenize(transcript: str) -> tuple[list[list[str]], int | None]:
@@ -176,12 +140,106 @@ def _tokenize(transcript: str) -> tuple[list[list[str]], int | None]:
 
 
 def _match_modifier(toks: list[str], i: int) -> tuple[str, int] | None:
-    for phrase, canon in _MOD_TOKENS:
-        n = len(phrase)
-        window = toks[i:i + n]
-        if tuple(window) == phrase or tuple(NOTE_WORDS.get(t, t) for t in window) == phrase:
+    """A known note starting at i, with how many tokens it uses.
+
+    The tokens are compared in their Latin spelling, so a Kannada or Telugu note is
+    matched by the same rule as its English form.
+    """
+    latin = [note_key(t) for t in toks]
+    for words, canon in _MOD_TOKENS:
+        n = len(words)
+        if n <= len(latin) and tuple(latin[i:i + n]) == words:
             return canon, n
     return None
+
+
+def _note_run(toks: list[str], i: int, seen_item: bool = True) -> tuple[list[str], int]:
+    """The whole note starting at i: every note it holds, and how many tokens it used.
+
+    A note can be several words ("less oil"), and a dish can carry several notes
+    ("less oil and extra chutney"). Anything we do not recognise is kept as free text
+    on that dish, so an instruction is never quietly dropped.
+
+    seen_item says whether a dish has already been named in this segment. Before one,
+    an unknown word is an unknown dish, not a note.
+    """
+    run: list[str] = []
+    free: list[str] = []
+    used = 0
+    # The run may only start at a word that is a known note, or at an unknown word that
+    # a known note follows immediately ("very hot"). Starting it anywhere else would
+    # swallow the next dish: "idli extra chutney" is a dish with a note, not a note.
+    # A single unknown word on its own is also a note ("double cheese"), but only when
+    # it is not a dish and not a number.
+    starts_with_free = False
+    if not _match_modifier(toks, i):
+        if number_value(toks[i]) or _is_dish_word(toks[i]):
+            return [], 0
+        if i + 1 < len(toks) and _match_modifier(toks, i + 1):
+            free.append(toks[i])
+            starts_with_free = True
+            used = 1
+        elif seen_item and _free_text_note(toks, i):
+            free.append(toks[i])
+            starts_with_free = True
+            used = 1
+        else:
+            return [], 0
+    else:
+        # A known note starts here: everything up to the next dish belongs to it.
+        pass
+    while i + used < len(toks):
+        # A number word is never part of a note: "tea naalugu chakkera vaddu" is four
+        # teas with no sugar, not a note called "naalugu".
+        if number_value(toks[i + used]):
+            break
+        hit = _match_modifier(toks, i + used)
+        if hit:
+            canon, n = hit
+            run.append(canon)
+            used += n
+            # A word between two notes ("and") is part of the note, not a new dish.
+            if i + used < len(toks) and toks[i + used] in _NOTE_CONNECTORS:
+                used += 1
+            continue
+        # An unknown word inside the run: free text on this dish.
+        free.append(toks[i + used])
+        used += 1
+    # Free words that came before a known note belong with it ("very hot"); free words
+    # after it stand alone ("extra butter, no lid").
+    if free and run and starts_with_free:
+        merged = merge_free_notes(free[:1] + run + free[1:])
+    elif free:
+        merged = merge_free_notes(run + [" ".join(free)])
+    else:
+        merged = merge_free_notes(run)
+    return merged, used
+
+
+def _is_dish_word(word: str) -> bool:
+    """True when the word is a dish on the menu, so it must never be read as a note."""
+    item_id, score = get_menu().best_match(word)
+    return bool(item_id) and score >= MATCH_THRESHOLD
+
+
+def _free_text_note(toks: list[str], i: int) -> bool:
+    """True when an unknown word starts a note we do not know ("double cheese").
+
+    Two unknown words in a row, neither of them a dish, a number or a command, read as
+    one instruction the cook gave. A single unknown word is left alone: it is far more
+    likely to be an unknown dish that the tap-to-fix picker should offer.
+
+    This is only ever used after an item has been matched. Before one, an unknown word
+    is an unknown dish ("pav bhaji"), not a note.
+    """
+    if i + 1 >= len(toks):
+        return False
+    nxt = toks[i + 1]
+    if number_value(nxt) or _is_dish_word(nxt):
+        return False
+    if nxt in MARKERS or _match_modifier(toks, i + 1):
+        return False
+    return True
 
 
 def _match_item(toks: list[str], i: int) -> tuple[str, int, float] | None:
@@ -211,16 +269,27 @@ def _segment_events(toks: list[str]) -> list[Event]:
             unk.clear()
 
     i = 0
+    seen_item = False          # a note can only be free text after a dish has been named
     while i < len(toks):
         tok = toks[i]
-        if mod := _match_modifier(toks, i):
-            flush(); events.append(Event("MOD", mod[0], " ".join(toks[i:i + mod[1]]))); i += mod[1]; continue
         if nv := number_value(tok):
             flush(); events.append(Event("QTY", nv[0], tok, nv[1])); i += 1; continue
+        # A note is tried before a marker and before a dish: "no chutney" is a note,
+        # not the correction "no" followed by the dish "chutney".
+        notes, used = _note_run(toks, i, seen_item)
+        if notes:
+            flush()
+            events.append(Event("MOD", list(notes), " ".join(toks[i:i + used])))
+            i += used
+            continue
         if tok in MARKERS:
             flush(); events.append(Event("MARK", tok, tok)); i += 1; continue
         if hit := _match_item(toks, i):
-            flush(); events.append(Event("ITEM", hit[0], " ".join(toks[i:i + hit[1]]))); i += hit[1]; continue
+            flush()
+            events.append(Event("ITEM", hit[0], " ".join(toks[i:i + hit[1]])))
+            i += hit[1]
+            seen_item = True
+            continue
         if tok in FILLERS:
             i += 1; continue
         unk.append(tok); i += 1
@@ -296,12 +365,16 @@ def parse(transcript: str, table: int | None = None) -> dict:
                 continue
 
             if ev.kind == "MOD":
+                # A note belongs to the dish it was said after. If the next thing said
+                # is another dish, the note goes to the one before it, not to that one.
                 target = last_in_seg or (lines[-1] if lines and not (nxt and nxt.kind == "ITEM") else None)
+                notes = ev.value if isinstance(ev.value, list) else [ev.value]
                 if target is not None:
-                    if ev.value not in target.modifiers:
-                        target.modifiers.append(ev.value)
+                    for note in notes:
+                        if note not in target.modifiers:
+                            target.modifiers.append(note)
                 else:
-                    pending_mods.append(ev.value)
+                    pending_mods.extend(notes)
                 continue
 
             if ev.kind == "ITEM":

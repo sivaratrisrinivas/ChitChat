@@ -119,7 +119,7 @@ class OrderError(ValueError):
 
 
 def check_confirmed_order(body: dict) -> list[dict]:
-    """Validate the waiter's confirmed lines. The waiter's edits win; we only refuse
+    """Validate the confirmed lines. The cook's edits win; we only refuse
     things that can't be cooked or billed: unknown items or bad quantities."""
     menu = get_menu()
     lines = body.get("items")

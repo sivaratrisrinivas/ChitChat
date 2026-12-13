@@ -628,11 +628,6 @@ body.board-screen { background: var(--bg); }
   font-variant-numeric: tabular-nums; flex: none;
 }
 .qmeta { display: flex; flex-direction: column; gap: .15rem; min-width: 0; margin-left: auto; text-align: right; }
-.qtag {
-  align-self: flex-end; background: var(--marigold); color: #3b2a20; font-weight: 800;
-  padding: .15rem .5rem; border-radius: 999px; font-size: .95rem; max-width: 100%;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
 .qtable { font-size: .82rem; color: var(--coffee-soft); }
 .qmeta .ago { font-size: .95rem; font-weight: 700; color: var(--coffee-soft); font-variant-numeric: tabular-nums; }
 .age-late .qmeta .ago { color: var(--chili); }
@@ -674,3 +669,12 @@ body.board-screen { background: var(--bg); }
   .qcard.flash { animation: none; box-shadow: 0 0 0 4px var(--marigold); }
   .chit.said.fresh { animation: none; }
 }
+
+/* ---- the notes under each item on the Queue card: big enough to read from 1.5 m ---- */
+.qcard .card-items .notes {
+  display: block; margin-top: .1rem; font-size: .78em; font-weight: 700;
+  color: var(--chili); letter-spacing: .01em;
+}
+.qcard .card-items .notes::before { content: "· "; }
+.qcard .card-items li { flex-direction: column; align-items: flex-start; gap: .1rem; }
+.qcard .card-items li > span:last-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; }

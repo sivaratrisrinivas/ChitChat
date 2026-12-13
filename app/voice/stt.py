@@ -26,11 +26,11 @@ def menu_vocabulary() -> str:
                       "description": f"{item.category.replace('_', ' ')} on a South Indian restaurant menu"})
     # Self-correction words, so "nahi, do" survives recognition.
     vocab.append({"word": "nahi", "sounds_like": ["nahin", "nai"],
-                  "description": "Hindi for 'no'; the waiter is correcting the previous dish or quantity"})
+                  "description": "Hindi for 'no'; the cook is correcting the previous dish or quantity"})
     vocab.append({"word": "illa", "sounds_like": ["ila", "இல்ல"],
-                  "description": "Kannada or Tamil for 'no'; the waiter is correcting the previous dish or quantity"})
+                  "description": "Kannada or Tamil for 'no'; the cook is correcting the previous dish or quantity"})
     vocab.append({"word": "kaadu", "sounds_like": ["kadu", "కాదు"],
-                  "description": "Telugu for 'no'; the waiter is correcting the previous dish or quantity"})
+                  "description": "Telugu for 'no'; the cook is correcting the previous dish or quantity"})
     vocab.append({"word": "vaddu", "sounds_like": ["vadhu", "వద్దు"],
                   "description": "Telugu for 'don't want'; removes the previous dish or is part of a note"})
     vocab.append({"word": "vendaam", "sounds_like": ["vendam", "வேண்டாம்"],
@@ -50,7 +50,7 @@ async def dictate(audio: bytes, filename: str, content_type: str) -> dict:
         "language_code": "auto",
         "mode": "codemix",
         "vocabulary": menu_vocabulary(),
-        "context": json.dumps({"text": "A waiter in a South Indian restaurant speaking a table's food order "
+        "context": json.dumps({"text": "The owner of a South Indian dosa shop speaking a food order "
                                        "in Kannada, Tamil, Telugu, Hindi and English. Quantities, dish names, "
                                        "and changes like 'nahi, do', 'illa, rendu' or 'kaadu, moodu'."}),
     })

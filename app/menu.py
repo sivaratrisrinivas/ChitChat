@@ -125,7 +125,7 @@ class Menu:
         return max(fuzz.ratio(q, a, processor=None) for a in aliases)
 
     def suggest(self, phrase: str, limit: int = 3) -> list[str]:
-        """Ranked item ids a waiter might have meant, for the tap-to-fix picker."""
+        """Ranked item ids the cook might have meant, for the tap-to-fix picker."""
         q = match_key(phrase)
         if not q:
             return []

@@ -121,7 +121,6 @@ async def speak(body: SpeakBody):
 class NewOrder(BaseModel):
     # The table is optional now: a dosa shop with one shared table has no tables to name.
     table: int | None = Field(None, ge=1, le=99)
-    tag: str = Field("", max_length=40)
     items: list[dict]
     transcript: str = ""
     language: str = ""
@@ -135,7 +134,7 @@ async def create_order(body: NewOrder):
     except OrderError as e:
         return err(422, "invalid_order", str(e))
     source = body.source if body.source in ("voice", "sample") else "voice"
-    order = db.create_order(lines, table_no=body.table, tag=body.tag.strip()[:40],
+    order = db.create_order(lines, table_no=body.table,
                             transcript=body.transcript[:2000], language=body.language[:20], source=source)
     await board.broadcast({"type": "order_created", "order": order})
     return order

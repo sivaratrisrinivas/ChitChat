@@ -190,33 +190,55 @@ def parse_command(text: str) -> dict:
 # ---------------------------------------------------------------- spoken lines
 
 def _item_phrase(order: dict) -> str:
-    """ "two idli, one vada" from an order's lines, for speaking aloud."""
+    """ "two idli, one vada" from an order's lines, for speaking aloud.
+
+    The notes are spoken too: "one masala dosa, less oil" - a note the cook cannot
+    hear is a note the kitchen never gets.
+    """
     parts = []
     for line in order.get("items") or []:
         name = (line.get("name") or line.get("item_id") or "").split(" (")[0].strip().lower()
         name = SPOKEN_NAMES.get(name, name)
-        parts.append(f"{qty_word(int(line.get('qty', 1)))} {name}")
+        part = f"{qty_word(int(line.get('qty', 1)))} {name}"
+        notes = [str(m) for m in (line.get("modifiers") or []) if str(m).strip()]
+        if notes:
+            part += ", " + ", ".join(notes)
+        parts.append(part)
     return ", ".join(parts)
 
 
+def _item_sentences(order: dict) -> str:
+    """One sentence per dish, for the readback: "One masala dosa, less oil. Two idli." """
+    parts = []
+    for line in order.get("items") or []:
+        name = (line.get("name") or line.get("item_id") or "").split(" (")[0].strip().lower()
+        name = SPOKEN_NAMES.get(name, name)
+        part = f"{qty_word(int(line.get('qty', 1)))} {name}"
+        notes = [str(m) for m in (line.get("modifiers") or []) if str(m).strip()]
+        if notes:
+            part += ", " + ", ".join(notes)
+        parts.append(part[0].upper() + part[1:])
+    return ". ".join(p.rstrip(".") for p in parts)
+
+
 def order_readback(order: dict) -> str:
-    """What the cook hears back after taking an order: "Number 14: two idli, one vada." """
-    body = _item_phrase(order) or "no items"
-    tag = (order.get("tag") or "").strip()
+    """What the cook hears back after taking an order.
+
+    "Number fourteen: one masala dosa, less oil. Two idli, extra chutney."
+    """
+    body = _item_sentences(order) or "no items"
     head = f"Number {spoken_number(order['order_no'])}"
-    if tag:
-        head += f", {tag}"
     return f"{head}: {body}."
 
 
 def ready_announcement(order: dict) -> str:
-    """What is said out loud when an order is ready: "Number 14, two idli, one vada, ready." """
-    body = _item_phrase(order)
-    tag = (order.get("tag") or "").strip()
+    """What is said out loud when an order is ready.
+
+    "Number fourteen: one masala dosa, less oil. Two idli, extra chutney. Ready."
+    """
+    body = _item_sentences(order)
     head = f"Number {spoken_number(order['order_no'])}"
-    if tag:
-        head += f", {tag}"
-    return f"{head}, {body}, ready." if body else f"{head}, ready."
+    return f"{head}: {body}. Ready." if body else f"{head}. Ready."
 
 
 def status_line(order: dict) -> str:

@@ -27,7 +27,6 @@
       <header>
         <span class="order-no">${o.order_no != null ? esc(o.order_no) : "–"}</span>
         <span class="qmeta">
-          ${o.tag ? `<span class="qtag">${esc(o.tag)}</span>` : ""}
           ${o.table ? `<span class="qtable">Table ${esc(o.table)}</span>` : ""}
           <span class="ago" data-ts="${o.created_at}">${waiting(o.created_at)}</span>
         </span>
@@ -35,7 +34,7 @@
       ${ready ? `<p class="ready-flag">Ready</p>` : ""}
       <ul class="card-items">
         ${o.items.map(i => `<li><span class="q">${i.qty}</span> <span>${esc((i.name || i.item_id).split(" (")[0])}${
-          i.modifiers.length ? `<em>${i.modifiers.map(esc).join(", ")}</em>` : ""}</span></li>`).join("")}
+          i.modifiers.length ? `<em class="notes">${i.modifiers.map(esc).join(", ")}</em>` : ""}</span></li>`).join("")}
       </ul>
       <div class="card-actions">
         ${ready
@@ -66,8 +65,7 @@
       : "All clear";
     $("done-count").textContent = done.length;
     $("done-list").innerHTML = done.map(o => `<li>
-      <span><strong>#${o.order_no != null ? esc(o.order_no) : o.id}</strong>${
-        o.tag ? ` ${esc(o.tag)}` : ""} · ${o.items.map(i => `${i.qty}× ${esc((i.name || i.item_id).split(" (")[0])}`).join(", ")}</span>
+      <span><strong>#${o.order_no != null ? esc(o.order_no) : o.id}</strong> · ${o.items.map(i => `${i.qty}× ${esc((i.name || i.item_id).split(" (")[0])}`).join(", ")}</span>
       <button type="button" class="btn secondary small" data-undo="${o.id}">Undo</button></li>`).join("");
   }
 

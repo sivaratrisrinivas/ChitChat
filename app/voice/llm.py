@@ -52,7 +52,7 @@ def _menu_prompt() -> str:
     return "\n".join(lines)
 
 
-SYSTEM = """You turn a waiter's spoken order from a South Indian restaurant into JSON line items.
+SYSTEM = """You turn a spoken order at a South Indian dosa shop into JSON line items.
 The speech mixes Kannada, Tamil, Telugu, Hindi and English, in any script. Number words can be English
 (one, two), Hindi (ek, do, teen, char), Kannada (ondu, eradu, mooru / ಒಂದು, ಎರಡು, ಮೂರು), Tamil
 (onnu/oru, rendu, moonu / ஒன்னு, ரெண்டு, மூணு) or Telugu (okati/oka, rendu, moodu / ఒకటి, రెండు, మూడు).
@@ -61,7 +61,7 @@ Kannada, Tamil and Telugu often put the number after the dish ("dose eradu" = 2 
 
 Rules:
 - item_id MUST be an id from the MENU below. If a dish is not on the menu, put it in "unmatched" instead.
-- heard_as = the exact words the waiter used for the dish (copy them from the transcript, same script).
+- heard_as = the exact words the cook used for the dish (copy them from the transcript, same script).
 - qty is a whole number. Default 1 when no number is said.
 - Self-corrections: the LAST thing said wins. "ek coffee, nahi, do coffee" = 2 coffee.
   "rava dosa, nahi nahi, rava masala dosa" = only rava masala dosa. "cancel"/"beda" with nothing after removes the last dish.
@@ -85,7 +85,7 @@ Output: {"table": 3, "items": [
  "unmatched": [{"heard_as": "pizza", "qty": 1}],
  "corrections": ["changed tea qty 1 -> 2 (speaker said 'nahi, do chai')"]}
 
-MENU (id | name | how waiters say it | allowed notes):
+MENU (id | name | how the cook says it | allowed notes):
 """
 
 

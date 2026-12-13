@@ -154,23 +154,25 @@ ORDER = {"order_no": 14, "tag": "", "items": [
 
 
 def test_order_readback():
-    assert order_readback(ORDER) == "Number fourteen: two idli, one vada."
+    assert order_readback(ORDER) == "Number fourteen: Two idli. One vada."
 
 
 def test_ready_announcement():
-    assert ready_announcement(ORDER) == "Number fourteen, two idli, one vada, ready."
+    assert ready_announcement(ORDER) == "Number fourteen: Two idli. One vada. Ready."
 
 
-def test_tag_is_spoken():
+def test_tag_is_not_part_of_the_flow():
+    # The tag column stays in the database, but the tag is not asked for, not shown and
+    # not spoken: the order number is the only thing the cook needs.
     tagged = {**ORDER, "tag": "blue shirt"}
-    assert "blue shirt" in order_readback(tagged)
-    assert "blue shirt" in ready_announcement(tagged)
+    assert "blue shirt" not in order_readback(tagged)
+    assert "blue shirt" not in ready_announcement(tagged)
 
 
 def test_order_with_no_items_does_not_crash():
     empty = {"order_no": 3, "tag": "", "items": []}
     assert order_readback(empty) == "Number three: no items."
-    assert ready_announcement(empty) == "Number three, ready."
+    assert ready_announcement(empty) == "Number three. Ready."
 
 
 # ---------------------------------------------------------------- a fresh database

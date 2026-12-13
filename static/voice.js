@@ -6,7 +6,7 @@
   const MAX_MS = 28000, MIN_MS = 400;   // Sarvam's sync limit is 30 s per clip
   let rec = null, chunks = [], stream = null, startedAt = 0, tick = null, stopTimer = null, busy = false;
 
-  // A ring behind the button breathes with the waiter's voice: proof it is hearing them.
+  // A ring behind the button breathes with the cook's voice: proof it is hearing them.
   const ring = btn.querySelector(".level");
   let actx = null, analyser = null, raf = 0, smooth = 0;
   function meter() {

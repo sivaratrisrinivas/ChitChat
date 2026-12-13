@@ -20,7 +20,7 @@ log = logging.getLogger("chitchat.parsing")
 
 
 def readback_text(table: int | None, items: list[dict]) -> str:
-    """What the waiter hears before confirming. Totals come from the menu."""
+    """What the cook hears before confirming. Totals come from the menu."""
     menu = get_menu()
     priced, total = menu.price_lines(items)
     parts = []

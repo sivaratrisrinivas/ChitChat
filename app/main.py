@@ -66,7 +66,7 @@ def board_page():
     return _page("board.html")
 
 
-# The waiter/kitchen names from round 2 still resolve, so old links and screenshots work.
+# The old names still resolve, so old links and screenshots keep working.
 @app.get("/waiter", include_in_schema=False)
 def waiter():
     return _page("talk.html")
